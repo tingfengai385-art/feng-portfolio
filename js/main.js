@@ -89,7 +89,7 @@
 
   const catCard = (c, i) => `
     <a class="card panel" href="category.html?c=${esc(c.id)}">
-      <div class="cover">${cover(c.projects[0] && c.projects[0].cover ? c.projects[0] : { id: c.id }, `CAT.${pad(i + 1)}`)}</div>
+      <div class="cover">${cover(c.projects.find((x) => x.cover) || { id: c.id }, `CAT.${pad(i + 1)}`)}</div>
       <div class="txt">
         <span class="hud">${c.projects.length ? `${pad(c.projects.length)} project${c.projects.length === 1 ? "" : "s"}` : "<span class='soon'>Coming soon</span>"}</span>
         <h3>${esc(c.title)}</h3>
@@ -201,6 +201,9 @@
     document.title = `${p.title} · ${SITE.name}`;
     const prev = c.projects[i - 1], next = c.projects[i + 1];
     const link = (x, cls, dir) => (x ? `<a class="panel ${cls}" href="project.html?c=${esc(c.id)}&p=${esc(x.id)}"><span>${dir}</span><b>${esc(x.title)}</b></a>` : "");
+    if (p.story && window.renderStory) {
+      return `${nav(c.id)}${window.renderStory(c, p, i)}<div class="band"><div class="wrap"><div class="pager" style="margin-top:0">${link(prev, "prev", "← Previous")}${link(next, "next", "Next →")}</div></div></div>${footer()}`;
+    }
     return `
       ${nav(c.id)}
       <section class="band"><div class="wrap">
@@ -226,6 +229,7 @@
 
   const views = { home, category, project };
   $("#app").innerHTML = (views[page] || home)();
+  if (page === "project" && window.afterStory && document.querySelector(".st-main")) window.afterStory();
 
   /* ---------- workflow track: buttons, arrow keys, mouse drag, progress ---------- */
   const flow = $("#flow");
@@ -302,7 +306,7 @@
     }, { threshold: 0.15 });
     revealTargets.forEach((el) => revealObserver.observe(el));
   }
-  document.querySelectorAll(".hero-copy [data-scramble], .page-head [data-scramble]").forEach(scramble);
+  document.querySelectorAll(".hero-copy [data-scramble], .page-head [data-scramble], .st-hero [data-scramble]").forEach(scramble);
 
   /* ---------- 3D tilt + glare on cards ---------- */
   if (finePointer && !reduce) {
