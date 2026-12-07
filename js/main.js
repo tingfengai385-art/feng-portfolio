@@ -197,6 +197,7 @@
               <li class="step panel loop"><span class="num">↻</span><h3>Back to 01</h3><p>The cycle restarts for the next iteration.</p></li>
             </ol>
             <div class="progress"><i id="flowbar"></i></div>
+            <p class="flow-note"><span class="hud">// note</span> <a href="#contact">Contact me</a> to know more about my detailed AI Integrated Workflow.</p>
           </div>
         </div></div>
 

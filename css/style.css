@@ -961,3 +961,7 @@ body[data-stage="2"] .stage-dots button.on i { box-shadow: 0 0 0 4px rgba(224, 3
 .col.cat .col-title { font-size: clamp(26px, 2.8vw, 40px); }
 .col-back .hud { writing-mode: horizontal-tb; transform: none; font-size: 11px; padding: 6px 7px; border: 1px solid var(--accent); border-radius: 3px; white-space: nowrap; }
 .col-back:hover .hud, .col-back:focus-visible .hud { background: var(--accent); color: #fff; }
+.flow-note { margin-top: 18px; font-size: 14px; color: var(--mute); }
+.flow-note .hud { font-size: 11px; margin-right: 6px; }
+.flow-note a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid var(--line2); }
+.flow-note a:hover { border-color: var(--cyan); }
