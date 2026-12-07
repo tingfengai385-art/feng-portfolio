@@ -100,6 +100,74 @@
     </a>`;
 
   /* ---------- home: three stages (core → philosophy & workflow → work) ---------- */
+  /* ---------- sci-fi cards for the three disciplines (SVG, red primary / green secondary) ---------- */
+  const catArt = (id) => {
+    const R = "#e0213b", G = "#12a866", I = "#161a18";
+    const frame = (k, code) => `
+      <defs><pattern id="ag-${k}" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(224,33,59,.08)"/></pattern></defs>
+      <rect width="300" height="600" fill="#fbf9f8"/><rect width="300" height="600" fill="url(#ag-${k})"/>
+      <g stroke="${R}" stroke-width="1.4" fill="none"><path d="M14 40V14H40M260 14H286V40M286 560V586H260M40 586H14V560"/></g>
+      <text x="22" y="574" font-family="JetBrains Mono, monospace" font-size="9" fill="${G}" letter-spacing="1">${code}</text>
+      <line class="a-scan" x1="0" x2="300" y1="0" y2="0" stroke="${G}" stroke-opacity=".5"/>`;
+    const mono = `font-family="JetBrains Mono, monospace" font-size="9" letter-spacing=".5"`;
+    if (id === "archi") {
+      /* isometric massing tower with floor plates, dimensions and a sun path */
+      const iso = (x, y, z) => [150 + (x - y) * 0.866, 360 + (x + y) * 0.5 - z];
+      const pt = (a) => a.map((v) => v.toFixed(1)).join(",");
+      const box = (x, y, w, d, z0, h, cls = "") => {
+        const t = [iso(x, y, z0 + h), iso(x + w, y, z0 + h), iso(x + w, y + d, z0 + h), iso(x, y + d, z0 + h)];
+        const b = [iso(x, y, z0), iso(x + w, y, z0), iso(x + w, y + d, z0), iso(x, y + d, z0)];
+        let floors = "";
+        for (let z = z0 + 18; z < z0 + h; z += 18) floors += `<polyline points="${pt(iso(x, y + d, z))} ${pt(iso(x + w, y + d, z))} ${pt(iso(x + w, y, z))}" stroke="${R}" stroke-opacity=".28"/>`;
+        return `<g class="${cls}"><polygon points="${t.map(pt).join(" ")}" fill="rgba(224,33,59,.10)" stroke="${R}"/>
+          <polygon points="${pt(b[1])} ${pt(b[2])} ${pt(t[2])} ${pt(t[1])}" fill="rgba(224,33,59,.05)" stroke="${R}"/>
+          <polygon points="${pt(b[3])} ${pt(b[2])} ${pt(t[2])} ${pt(t[3])}" fill="rgba(224,33,59,.02)" stroke="${R}"/>${floors}</g>`;
+      };
+      return `<svg class="art art-archi" viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${frame("a", "SYS.ARCH // MASSING.v3")}
+        <ellipse class="a-dash" cx="150" cy="380" rx="128" ry="64" fill="none" stroke="${G}" stroke-dasharray="2 6"/>
+        <ellipse cx="150" cy="380" rx="100" ry="50" fill="none" stroke="${R}" stroke-opacity=".25"/>
+        <g fill="none" stroke-width="1.2">${box(-40, -40, 80, 80, 0, 54)}${box(-30, -30, 50, 50, 54, 126, "a-rise")}${box(-12, -12, 38, 30, 180, 54, "a-rise2")}</g>
+        <path d="M40 74 Q150 4 260 74" fill="none" stroke="${G}" stroke-dasharray="3 5"/>
+        <circle class="a-sun" r="6" fill="${G}"><animateMotion dur="9s" repeatCount="indefinite" path="M40 74 Q150 4 260 74"/></circle>
+        <g stroke="${I}" stroke-opacity=".5"><line x1="262" y1="160" x2="262" y2="360"/><line x1="256" y1="160" x2="268" y2="160"/><line x1="256" y1="360" x2="268" y2="360"/></g>
+        <text x="250" y="262" ${mono} fill="${I}" transform="rotate(-90 250 262)" text-anchor="middle">H 28.1 M</text>
+        <g ${mono} fill="${R}"><text x="22" y="98">CONTEXT ▸ FORM</text><text x="22" y="112" fill="${G}">SUN · WIND · VIEW</text></g>
+        <g ${mono} fill="${I}" fill-opacity=".7" text-anchor="end"><text x="278" y="500">GFA 4,820 M²</text><text x="278" y="514">LVL 01—08</text><text x="278" y="528">PLOT RATIO 2.8</text></g>
+      </svg>`;
+    }
+    if (id === "product") {
+      /* exploded object: three layers separating along an axis, with callouts */
+      const layer = (y, rx, label, n, cls) => `<g class="${cls}">
+        <ellipse cx="150" cy="${y}" rx="${rx}" ry="${rx * 0.34}" fill="rgba(224,33,59,.07)" stroke="${R}" stroke-width="1.3"/>
+        <ellipse cx="150" cy="${y + 10}" rx="${rx}" ry="${rx * 0.34}" fill="none" stroke="${R}" stroke-opacity=".4"/>
+        <line x1="${150 + rx}" y1="${y}" x2="${150 + rx}" y2="${y + 10}" stroke="${R}" stroke-opacity=".4"/><line x1="${150 - rx}" y1="${y}" x2="${150 - rx}" y2="${y + 10}" stroke="${R}" stroke-opacity=".4"/>
+        <polyline points="${150 + rx * 0.7},${y - rx * 0.24} ${236},${y - 34} ${276},${y - 34}" fill="none" stroke="${G}"/><circle cx="${150 + rx * 0.7}" cy="${y - rx * 0.24}" r="2.5" fill="${G}"/>
+        <text x="276" y="${y - 40}" ${mono} fill="${G}" text-anchor="end">${n}</text><text x="276" y="${y - 22}" ${mono} fill="${I}" text-anchor="end">${label}</text></g>`;
+      return `<svg class="art art-product" viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${frame("p", "SYS.PROD // EXPLODED.v2")}
+        <line x1="150" y1="110" x2="150" y2="500" stroke="${I}" stroke-opacity=".35" stroke-dasharray="4 5"/>
+        ${layer(170, 70, "SHELL", "01", "p-l1")}${layer(290, 96, "CORE", "02", "p-l2")}${layer(410, 82, "BASE", "03", "p-l3")}
+        <g class="a-spin2"><circle cx="150" cy="290" r="126" fill="none" stroke="${G}" stroke-opacity=".5" stroke-dasharray="1 7"/></g>
+        <g ${mono} fill="${R}"><text x="22" y="98">FORM ▸ FUNCTION</text><text x="22" y="112" fill="${G}">USER · MATERIAL · MAKE</text></g>
+        <g ${mono} fill="${I}" fill-opacity=".7" text-anchor="end"><text x="278" y="500">TOL ±0.2 MM</text><text x="278" y="514">PARTS 03</text><text x="278" y="528">ITER 012</text></g>
+      </svg>`;
+    }
+    /* research: radar sweep with observation points, a data trace and bars */
+    let bars = "", trace = "";
+    for (let i = 0; i < 14; i++) { const h = 16 + ((i * 37) % 50); bars += `<rect class="r-bar" style="--d:${i * 90}ms" x="${30 + i * 17}" y="${520 - h}" width="9" height="${h}" fill="${i % 4 ? "rgba(224,33,59,.55)" : G}"/>`; }
+    for (let i = 0; i <= 24; i++) trace += `${(20 + i * 10.8).toFixed(1)},${(430 + Math.sin(i * 0.9) * 16 + Math.sin(i * 2.3) * 7).toFixed(1)} `;
+    return `<svg class="art art-research" viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${frame("r", "SYS.OBS // SAMPLE.0042")}
+      <g fill="none" stroke="${R}" stroke-opacity=".35"><circle cx="150" cy="230" r="40"/><circle cx="150" cy="230" r="80"/><circle cx="150" cy="230" r="118" stroke-opacity=".6"/>
+        <line x1="32" y1="230" x2="268" y2="230"/><line x1="150" y1="112" x2="150" y2="348"/></g>
+      <g class="r-sweep"><path d="M150 230 L150 112 A118 118 0 0 1 252 171 Z" fill="url(#rs)"/></g>
+      <defs><linearGradient id="rs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".45"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient></defs>
+      ${[[110, 190], [196, 168], [214, 262], [126, 296], [168, 214]].map(([x, y], i) => `<circle class="r-pt" style="--d:${i * 0.6}s" cx="${x}" cy="${y}" r="4" fill="${i === 4 ? R : G}"/><circle class="r-ping" style="--d:${i * 0.6}s" cx="${x}" cy="${y}" r="4" fill="none" stroke="${i === 4 ? R : G}"/>`).join("")}
+      <polyline class="r-trace" points="${trace}" fill="none" stroke="${R}" stroke-width="1.4"/>
+      ${bars}
+      <g ${mono} fill="${R}"><text x="22" y="98">OBSERVE ▸ UNDERSTAND</text><text x="22" y="112" fill="${G}">DATA · PEOPLE · PLACE</text></g>
+      <g ${mono} fill="${I}" fill-opacity=".7"><text x="278" y="98" text-anchor="end">N 01°18′</text><text x="278" y="112" text-anchor="end">E 103°50′</text></g>
+    </svg>`;
+  };
+
   /* level 1: one column per discipline */
   const contactCol = () => `
       <div class="col contact-col" id="contact">
@@ -112,8 +180,8 @@
         <p class="copy-line">© ${new Date().getFullYear()} ${esc(SITE.name)}</p>
       </div>`;
   const catCols = () => CATEGORIES.map((c, ci) => `
-      <a class="col cat${c.projects.length ? "" : " soon"}" href="category.html?c=${esc(c.id)}" data-cat="${esc(c.id)}">
-        <div class="col-img">${c.projects.find((x) => x.cover) ? cover(c.projects.find((x) => x.cover), "", true) : pattern(c.id, "", true)}</div>
+      <a class="col cat" href="category.html?c=${esc(c.id)}" data-cat="${esc(c.id)}">
+        <div class="col-img">${catArt(c.id)}</div>
         <span class="col-idx">CAT.${pad(ci + 1)} · ${c.projects.length ? `${pad(c.projects.length)} project${c.projects.length === 1 ? "" : "s"}` : "coming soon"}</span>
         <h3 class="col-title">${esc(c.title)}</h3>
         <div class="col-more"><span class="hud">CAT.${pad(ci + 1)}</span><h4>${esc(c.title)}</h4><p>${esc(c.blurb)}</p><span class="more">Enter</span></div>

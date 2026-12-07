@@ -987,3 +987,32 @@ body[data-stage="2"] .stage-dots button.on i { box-shadow: 0 0 0 4px rgba(224, 3
   .s-philo .gate span { font-size: 12px; }
   .s-philo .gate-txt { font-size: 12px; }
 }
+/* discipline cards: light sci-fi art, dark text */
+.col.cat { color: var(--ink); }
+.col.cat::after { background: linear-gradient(180deg, transparent 55%, rgba(251, 249, 248, .92) 88%); }
+.col.cat .col-title { color: var(--ink); text-shadow: none; }
+.col.cat .col-more p, .col.cat .col-more .more { color: var(--ink); }
+.col.cat .col-more .hud { color: var(--accent); }
+.col.cat .col-more .more::after { color: var(--accent); }
+.col.cat:hover .col-img svg { transform: scale(1.03); }
+.art .a-scan { animation: ascan 5s linear infinite; }
+@keyframes ascan { from { transform: translateY(0); } to { transform: translateY(600px); } }
+.art .a-spin, .art .a-spin2 { transform-box: fill-box; transform-origin: center; animation: aspin 24s linear infinite; }
+.art .a-spin2 { animation-duration: 40s; animation-direction: reverse; }
+@keyframes aspin { to { transform: rotate(360deg); } }
+.art .a-rise { animation: arise 4s ease-in-out infinite; }
+.art .a-rise2 { animation: arise 4s ease-in-out .4s infinite; }
+@keyframes arise { 50% { transform: translateY(-6px); } }
+.art .p-l1 { animation: pfl 4.5s ease-in-out infinite; }
+.art .p-l3 { animation: pfl 4.5s ease-in-out infinite reverse; }
+@keyframes pfl { 50% { transform: translateY(-10px); } }
+.art .r-sweep { transform-origin: 150px 230px; animation: aspin 4s linear infinite; }
+.art .r-ping { transform-box: fill-box; transform-origin: center; animation: rping 2.4s ease-out infinite; animation-delay: var(--d); }
+@keyframes rping { from { transform: scale(1); opacity: .9; } to { transform: scale(4.5); opacity: 0; } }
+.art .r-bar { transform-box: fill-box; transform-origin: bottom; animation: rbar 2.6s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes rbar { 50% { transform: scaleY(.45); } }
+.art .r-trace { stroke-dasharray: 600; animation: rtrace 6s linear infinite; }
+@keyframes rtrace { from { stroke-dashoffset: 600; } to { stroke-dashoffset: -600; } }
+@media (prefers-reduced-motion: reduce) { .art * { animation: none !important; } }
+.art .a-dash { animation: adash 6s linear infinite; }
+@keyframes adash { to { stroke-dashoffset: -160; } }
