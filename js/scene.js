@@ -96,6 +96,17 @@
     const release = () => { drag = false; host.classList.remove("grab"); };
     host.addEventListener("pointerup", release);
     host.addEventListener("pointercancel", release);
+    /* scrolling over the core spins it too */
+    hero.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      spin += Math.max(-0.08, Math.min(0.08, (e.deltaY + e.deltaX) * (e.deltaMode === 1 ? 0.012 : 0.0004)));
+    }, { passive: false });
+
+    /* --- spin-to-enter: one full turn by the user opens the next stage --- */
+    const TURN = Math.PI * 2;
+    let turned = 0, fired = false, warp = 0, lastP = -1;
+    const stageEl = host.closest(".stage");
+    window.CORE = { reset() { turned = 0; fired = false; warp = 0; lastP = -1; spin = 0; } };
 
     /* --- size + pause when off screen --- */
     let W = 1, H = 1, offsetX = 0, running = true;
@@ -117,17 +128,32 @@
     const clock = new T.Clock();
     const frame = () => {
       requestAnimationFrame(frame);
-      if (!running) return;
+      if (!running || (stageEl && !stageEl.classList.contains("on") && !warp)) return;
       const t = clock.getElapsedTime();
       const auto = reduce ? 0 : 0.0022;
       spin *= 0.94;
-      core.rotation.y += auto + spin;
+      core.rotation.y += auto + spin + warp * 0.25;
+      if (!fired) {
+        turned += Math.abs(spin);
+        const p = Math.min(1, turned / TURN);
+        if (Math.abs(p - lastP) > 0.004) { lastP = p; document.dispatchEvent(new CustomEvent("core:spin", { detail: p })); }
+        if (p >= 1) { fired = true; warp = 0.001; document.dispatchEvent(new CustomEvent("core:enter")); }
+      }
+      if (warp) warp = Math.min(1, warp + 0.035);
       tilt *= 0.95;
       rx += (ty * 0.35 + tilt - rx) * 0.06;
       core.rotation.x = rx;
       cam.position.x += (tx * 1.4 - cam.position.x) * 0.05;
       cam.position.y += (1.4 - ty * 0.8 - cam.position.y) * 0.05;
-      cam.lookAt(offsetX * 0.55, 0, 0);
+      if (warp) {
+        cam.position.x += (offsetX - cam.position.x) * warp * 0.2;
+        cam.position.z += (2.6 - cam.position.z) * warp * 0.12;
+        field.scale.z = 1 + warp * 3;
+      } else {
+        cam.position.z += ((W > 900 ? 10 : 11.5) - cam.position.z) * 0.08;
+        field.scale.z += (1 - field.scale.z) * 0.1;
+      }
+      cam.lookAt(offsetX * (0.55 + warp * 0.45), 0, 0);
       if (!reduce) {
         orbs.forEach((o, i) => { o.children[1].rotation.y = t * 0.15 * (i + 1); o.children[1].rotation.x = t * 0.07; });
         heart.rotation.set(t * 0.6, t * 0.9, 0);

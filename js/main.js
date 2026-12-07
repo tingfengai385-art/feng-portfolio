@@ -99,66 +99,118 @@
       </div>
     </a>`;
 
-  /* ---------- home ---------- */
+  /* ---------- home: three stages (core → philosophy & workflow → work) ---------- */
+  const workCols = () => CATEGORIES.map((c, ci) => `
+      <div class="col-sep" aria-hidden="true"><span class="hud">CAT.${pad(ci + 1)}</span><b>${esc(c.title)}</b><span class="n">${pad(c.projects.length)}</span></div>
+      ${c.projects.length ? c.projects.map((p, i) => `
+      <a class="col" href="project.html?c=${esc(c.id)}&p=${esc(p.id)}">
+        <div class="col-img">${cover(p, "", true)}</div>
+        <span class="col-idx">PRJ.${pad(i + 1)}${p.year ? ` · ${esc(p.year)}` : ""}</span>
+        <h3 class="col-title">${esc(p.title)}</h3>
+        <div class="col-more"><span class="hud">${esc(c.title)}</span><h4>${esc(p.title)}</h4><p>${esc(p.summary || "Description coming soon.")}</p><span class="more">View project</span></div>
+      </a>`).join("") : `
+      <a class="col soon" href="category.html?c=${esc(c.id)}">
+        <div class="col-img">${pattern(c.id, "", true)}</div>
+        <span class="col-idx">// coming soon</span>
+        <h3 class="col-title">${esc(c.title)}</h3>
+        <div class="col-more"><h4>${esc(c.title)}</h4><p>${esc(c.blurb)}</p><span class="more">Open</span></div>
+      </a>`}`).join("") + `
+      <div class="col contact-col" id="contact">
+        <p class="hud">// contact</p>
+        <h3>Open to collaboration, internships and conversations about architecture.</h3>
+        <div class="contact">
+          <a class="panel" href="mailto:${esc(SITE.email)}"><span>Email</span><b>${esc(SITE.email)}</b></a>
+          <a class="panel" href="${esc(SITE.linkedin)}" target="_blank" rel="noopener"><span>LinkedIn</span><b>Chew Ting Feng ↗</b></a>
+        </div>
+        <p class="copy-line">© ${new Date().getFullYear()} ${esc(SITE.name)}</p>
+      </div>`;
+
   const home = () => `
     ${nav()}
-    <header class="hero3d">
-      <div id="scene" aria-label="Interactive 3D model of the CE2T core. Drag to rotate.">${core()}</div>
-      <span class="orb-label" data-orb="0">Context</span>
-      <span class="orb-label" data-orb="1">Experiential</span>
-      <span class="orb-label" data-orb="2">Technical</span>
-      <div class="scan" aria-hidden="true"></div>
-      <div class="hud-corner tl hud" aria-hidden="true">SYS // CE2T.CORE <b>● ONLINE</b></div>
-      <div class="hud-corner br hud" aria-hidden="true">DRAG TO ROTATE ⟲</div>
-      <div class="band hero-text"><div class="wrap">
-        <div class="hero-copy">
-          <p class="hud">// architecture portfolio · singapore</p>
-          <h1 data-scramble>${esc(SITE.name)}</h1>
-          <p class="lead">${esc(SITE.intro)}</p>
-          <div class="actions">
-            <a class="btn primary" href="#work">View work</a>
-            <a class="btn" href="#philosophy">My philosophy</a>
+    <main class="stages" id="stages">
+      <section class="stage s-core on" data-stage="0" id="core" aria-label="CE2T core">
+        <div class="hero3d">
+          <div id="scene" aria-label="Interactive 3D model of the CE2T core. Drag or scroll to spin it.">${core()}</div>
+          <span class="orb-label" data-orb="0">Context</span>
+          <span class="orb-label" data-orb="1">Experiential</span>
+          <span class="orb-label" data-orb="2">Technical</span>
+          <div class="scan" aria-hidden="true"></div>
+          <div class="hud-corner tl hud" aria-hidden="true">SYS // CE2T.CORE <b>● ONLINE</b></div>
+          <div class="band hero-text"><div class="wrap">
+            <div class="hero-copy">
+              <p class="hud">// architecture portfolio · singapore</p>
+              <h1 data-scramble>${esc(SITE.name)}</h1>
+              <p class="lead">${esc(SITE.intro)}</p>
+              <div class="actions">
+                <button class="btn primary" type="button" data-go="2">View work</button>
+                <button class="btn" type="button" data-go="1">My philosophy</button>
+              </div>
+            </div>
+          </div></div>
+          <div class="spin-hud" aria-live="polite">
+            <div class="spin-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="f" id="spinring" cx="22" cy="22" r="19"/></svg><b id="spinpct">0%</b></div>
+            <div><p class="hud">SPIN THE CORE ⟲ TO ENTER 道 · 法</p><p class="sub">Drag the spheres or scroll over them</p></div>
           </div>
         </div>
-      </div></div>
-    </header>
+      </section>
 
-    <section class="band" id="philosophy"><div class="wrap">
-      ${secHead(1, "Philosophy · 道", esc(PHILOSOPHY.title))}
-      <div class="philo">
-        <div>
-          <p class="statement">${esc(PHILOSOPHY.statement).replace(/Observe and Understand first|Experience|Technology|Ternary/g, (m) => `<em>${m}</em>`)}</p>
-          <p class="lead">${esc(PHILOSOPHY.sub)}</p>
-        </div>
-        <div class="pillars">
-          ${PHILOSOPHY.pillars.map((p) => `<div class="pillar panel"><div class="k">${esc(p.key)}</div><h3>${esc(p.name)}</h3><span class="role">${esc(p.role)}</span><p>${esc(p.q)}</p></div>`).join("")}
-        </div>
-      </div>
-    </div></section>
-
-    <section class="band" id="workflow"><div class="wrap">
-      ${secHead(2, "Workflow · 法", "Ten steps, one cycle", "Every project runs through the same loop, from understanding the brief to meeting the authorities, then back to the start.")}
-      <div class="flow-wrap">
-        <div class="flow-bar">
-          <span class="hud" id="flowpos">STEP 01 / ${pad(WORKFLOW.length)}</span>
-          <div class="flow-ctrl">
-            <button type="button" id="prev" aria-label="Previous step">‹</button>
-            <button type="button" id="next" aria-label="Next step">›</button>
+      <section class="stage s-philo" data-stage="1" aria-label="Philosophy and workflow">
+        <div class="band" id="philosophy"><div class="wrap">
+          ${secHead(1, "Philosophy · 道", esc(PHILOSOPHY.title))}
+          <div class="philo">
+            <div>
+              <p class="statement">${esc(PHILOSOPHY.statement).replace(/Observe and Understand first|Experience|Technology|Ternary/g, (m) => `<em>${m}</em>`)}</p>
+              <p class="lead">${esc(PHILOSOPHY.sub)}</p>
+            </div>
+            <div class="pillars">
+              ${PHILOSOPHY.pillars.map((p) => `<div class="pillar panel"><div class="k">${esc(p.key)}</div><h3>${esc(p.name)}</h3><span class="role">${esc(p.role)}</span><p>${esc(p.q)}</p></div>`).join("")}
+            </div>
           </div>
-        </div>
-        <ol class="flow" id="flow" tabindex="0" aria-label="Workflow steps, scroll sideways">
-          ${WORKFLOW.map((s) => `<li class="step panel${s.n === WORKFLOW.length ? " end" : ""}"><span class="node"></span><span class="num">${pad(s.n)}</span><h3>${esc(s.name)}</h3><p>${esc(s.note)}</p></li>`).join("")}
-          <li class="step panel loop"><span class="num">↻</span><h3>Back to 01</h3><p>The cycle restarts for the next iteration.</p></li>
-        </ol>
-        <div class="progress"><i id="flowbar"></i></div>
-      </div>
-    </div></section>
+        </div></div>
 
-    <section class="band" id="work"><div class="wrap">
-      ${secHead(3, "Work", "Selected work", "Three disciplines. Open one to see its projects.")}
-      <div class="grid feat">${CATEGORIES.map(catCard).join("")}</div>
-    </div></section>
-    ${footer()}`;
+        <div class="band" id="workflow"><div class="wrap">
+          ${secHead(2, "Workflow · 法", "Ten steps, one cycle", "Every project runs through the same loop, from understanding the brief to meeting the authorities, then back to the start.")}
+          <div class="flow-wrap">
+            <div class="flow-bar">
+              <span class="hud" id="flowpos">STEP 01 / ${pad(WORKFLOW.length)}</span>
+              <div class="flow-ctrl">
+                <button type="button" id="prev" aria-label="Previous step">‹</button>
+                <button type="button" id="next" aria-label="Next step">›</button>
+              </div>
+            </div>
+            <ol class="flow" id="flow" tabindex="0" aria-label="Workflow steps, scroll sideways">
+              ${WORKFLOW.map((s) => `<li class="step panel${s.n === WORKFLOW.length ? " end" : ""}"><span class="node"></span><span class="num">${pad(s.n)}</span><h3>${esc(s.name)}</h3><p>${esc(s.note)}</p></li>`).join("")}
+              <li class="step panel loop"><span class="num">↻</span><h3>Back to 01</h3><p>The cycle restarts for the next iteration.</p></li>
+            </ol>
+            <div class="progress"><i id="flowbar"></i></div>
+          </div>
+        </div></div>
+
+        <div class="band gate-band"><div class="wrap">
+          <p class="hud">03 / Work · 器</p>
+          <button class="gate" id="gate" type="button" aria-label="Hold to open the project archive">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="f" id="gatering" cx="60" cy="60" r="54"/><circle class="core" cx="60" cy="60" r="30"/></svg>
+            <span>HOLD</span>
+          </button>
+          <p class="gate-txt">Press and hold to open the project archive</p>
+        </div></div>
+      </section>
+
+      <section class="stage s-work" data-stage="2" id="work" aria-label="Selected work">
+        <div class="work-head">
+          <div><p class="hud">03 / Work</p><h2 data-scramble>Selected work</h2></div>
+          <div class="work-meta"><span class="hud" id="colpos">01 / 01</span><span class="hint">DRAG OR SCROLL ⟷</span></div>
+        </div>
+        <div class="cols" id="cols" tabindex="0" aria-label="Projects, scroll sideways">${workCols()}</div>
+        <div class="cols-bar" aria-hidden="true"><i id="colbar"></i></div>
+      </section>
+    </main>
+    <nav class="stage-dots" aria-label="Homepage stages">
+      <button type="button" data-go="0" class="on"><i></i><span>00 Core</span></button>
+      <button type="button" data-go="1"><i></i><span>01 道 · 法</span></button>
+      <button type="button" data-go="2"><i></i><span>02 Work</span></button>
+    </nav>
+    <div class="warp" id="warp" aria-hidden="true"></div>`;
 
   /* ---------- category ---------- */
   const category = () => {
@@ -290,19 +342,29 @@
   document.querySelectorAll(".sec-head h2, .page-head h1").forEach((el) => el.setAttribute("data-scramble", ""));
 
   /* ---------- reveal on scroll (content is visible without JS) ---------- */
-  const revealTargets = document.querySelectorAll(".sec-head, .philo, .notes, .flow-wrap, .grid, .detail, .hero-cover, .foot");
+  const revealTargets = document.querySelectorAll(".sec-head, .philo, .flow-wrap, .grid, .detail, .hero-cover, .foot, .gate-band .wrap");
+  const stageOn = (el) => { const st = el.closest(".stage"); return !st || st.classList.contains("on"); };
+  const revealIn = (el) => {
+    if (el.classList.contains("in")) return;
+    el.classList.add("in");
+    el.querySelectorAll("[data-scramble]").forEach(scramble);
+  };
+  let revealObserver = null;
   if (!reduce && "IntersectionObserver" in window) {
     revealTargets.forEach((el) => el.classList.add("reveal"));
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        en.target.classList.add("in");
-        en.target.querySelectorAll("[data-scramble]").forEach(scramble);
-        revealObserver.unobserve(en.target);
-      });
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting && stageOn(en.target)) revealIn(en.target); });
     }, { threshold: 0.15 });
     revealTargets.forEach((el) => revealObserver.observe(el));
   }
+  window.revealStage = (stage) => {
+    stage.querySelectorAll(".reveal").forEach((el) => {
+      el.classList.remove("in");
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.92 && r.bottom > 0) requestAnimationFrame(() => requestAnimationFrame(() => revealIn(el)));
+    });
+    stage.querySelectorAll(".work-head [data-scramble]").forEach(scramble);
+  };
   document.querySelectorAll(".hero-copy [data-scramble], .page-head [data-scramble], .st-hero [data-scramble]").forEach(scramble);
 
   /* ---------- 3D tilt + glare on cards ---------- */
@@ -339,24 +401,174 @@
   /* ---------- stagger index for animated children ---------- */
   document.querySelectorAll(".pillars, .beliefs, .grid, .flow, .contact").forEach((g) => [...g.children].forEach((c, i) => c.style.setProperty("--i", i)));
 
-  /* ---------- scroll progress bar + section highlight in nav ---------- */
+  /* ---------- scroll progress bar ---------- */
   const prog = document.createElement("div");
   prog.className = "scrollbar";
   prog.setAttribute("aria-hidden", "true");
   document.body.appendChild(prog);
-  const spyLinks = [...document.querySelectorAll('.nav a[href^="index.html#"]')];
-  const spyTargets = spyLinks.map((a) => document.getElementById(a.getAttribute("href").split("#")[1]));
-  const onScroll = () => {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    prog.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
-    if (page === "home") {
-      let cur = -1;
-      spyTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
-      spyLinks.forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-    }
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  const setProg = (f) => { prog.style.transform = `scaleX(${Math.max(0, Math.min(1, f))})`; };
+
+  const stagesEl = $("#stages");
+  if (!stagesEl) {
+    const onScroll = () => { const h = document.documentElement.scrollHeight - innerHeight; setProg(h > 0 ? scrollY / h : 0); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  } else {
+    /* ======================= HOMEPAGE STAGES ======================= */
+    document.body.classList.add("staged");
+    const stages = [...stagesEl.querySelectorAll(".stage")];
+    const dots = [...document.querySelectorAll(".stage-dots button")];
+    const warp = $("#warp");
+    const philo = stages[1], cols = $("#cols");
+    const navEl = $(".nav");
+    const setNavH = () => document.documentElement.style.setProperty("--navh", `${navEl.offsetHeight}px`);
+    new ResizeObserver(setNavH).observe(navEl);
+    setNavH();
+    const names = ["core", "philosophy", "work"];
+    let cur = 0, busy = false;
+
+    const navCurrent = () => {
+      const links = [...document.querySelectorAll('.nav a[href^="index.html#"]')];
+      links.forEach((a) => a.removeAttribute("aria-current"));
+      if (cur !== 1) return;
+      const wf = $("#workflow").getBoundingClientRect().top < innerHeight * 0.4;
+      const l = links.find((a) => a.getAttribute("href").endsWith(wf ? "#workflow" : "#philosophy"));
+      if (l) l.setAttribute("aria-current", "true");
+    };
+    const progress = () => {
+      if (cur === 1) setProg(philo.scrollTop / Math.max(1, philo.scrollHeight - philo.clientHeight));
+      else if (cur === 2) setProg(cols.scrollLeft / Math.max(1, cols.scrollWidth - cols.clientWidth));
+      navCurrent();
+    };
+
+    const apply = (n, anchor) => {
+      stages.forEach((st, i) => { st.classList.toggle("on", i === n); st.toggleAttribute("inert", i !== n); });
+      dots.forEach((d, i) => d.classList.toggle("on", i === n));
+      cur = n;
+      document.body.dataset.stage = n;
+      history.replaceState(null, "", n ? `#${anchor || names[n]}` : location.pathname + location.search);
+      if (n === 1) {
+        const t = anchor && document.getElementById(anchor);
+        philo.scrollTop = t && anchor !== "philosophy" ? t.offsetTop - 10 : 0;
+      }
+      if (n === 2 && anchor === "contact") cols.scrollLeft = cols.scrollWidth;
+      if (n === 0 && window.CORE) window.CORE.reset();
+      window.revealStage && window.revealStage(stages[n]);
+      if (n === 0) setProg(0);
+      progress();
+    };
+
+    const go = (n, anchor) => {
+      if (busy) return;
+      if (n === cur) { apply(n, anchor); return; }
+      if (reduce) { apply(n, anchor); return; }
+      busy = true;
+      const kind = n === 2 ? "to-light" : cur === 2 ? "to-dark" : n > cur ? "zoom-in" : "zoom-out";
+      warp.className = `warp ${kind}`;
+      void warp.offsetWidth;
+      warp.classList.add("run");
+      setTimeout(() => apply(n, anchor), 480);
+      setTimeout(() => { warp.className = "warp"; busy = false; }, 1050);
+    };
+    window.goStage = go;
+
+    /* buttons, dots and in-page links */
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-go]");
+      if (b) { e.preventDefault(); go(Number(b.dataset.go)); return; }
+      const a = e.target.closest('a[href^="index.html#"], a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute("href").split("#")[1];
+      const map = { core: 0, philosophy: 1, workflow: 1, work: 2, contact: 2 };
+      if (id in map) { e.preventDefault(); go(map[id], id); }
+    });
+
+    /* stage 0 → 1: spin the core */
+    const ring = $("#spinring"), pct = $("#spinpct");
+    const C = 2 * Math.PI * 19;
+    ring.style.strokeDasharray = C;
+    ring.style.strokeDashoffset = C;
+    document.addEventListener("core:spin", (e) => {
+      const p = e.detail;
+      ring.style.strokeDashoffset = (C * (1 - p)).toFixed(1);
+      pct.textContent = `${Math.round(p * 100)}%`;
+      if (cur === 0) setProg(p);
+    });
+    document.addEventListener("core:enter", () => { if (cur === 0) setTimeout(() => go(1), 250); });
+
+    /* stage 1 → 2: hold the gate */
+    const gate = $("#gate"), gring = $("#gatering");
+    const GC = 2 * Math.PI * 54;
+    gring.style.strokeDasharray = GC;
+    gring.style.strokeDashoffset = GC;
+    let hold = 0, holding = false, raf = 0, last = 0;
+    const HOLD_MS = 1100;
+    const tick = (t) => {
+      const dt = last ? t - last : 16; last = t;
+      hold = Math.max(0, Math.min(1, hold + (holding ? dt / HOLD_MS : -dt / 400)));
+      gring.style.strokeDashoffset = (GC * (1 - hold)).toFixed(1);
+      gate.style.setProperty("--h", hold.toFixed(3));
+      if (hold >= 1) { holding = false; hold = 0; last = 0; gate.classList.remove("hold"); go(2); gring.style.strokeDashoffset = GC; return; }
+      if (holding || hold > 0) raf = requestAnimationFrame(tick); else last = 0;
+    };
+    const start = (e) => { if (e) e.preventDefault(); holding = true; gate.classList.add("hold"); cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(tick); };
+    const stop = () => { holding = false; gate.classList.remove("hold"); };
+    gate.addEventListener("pointerdown", start);
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => gate.addEventListener(ev, stop));
+    gate.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) start(e); });
+    gate.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") stop(); });
+    gate.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    /* stage 2: vertical wheel scrolls the columns sideways, mouse drag, counter */
+    const colItems = [...cols.querySelectorAll(".col")];
+    const colpos = $("#colpos"), colbar = $("#colbar");
+    const colUpdate = () => {
+      const max = cols.scrollWidth - cols.clientWidth;
+      const f = max > 0 ? cols.scrollLeft / max : 1;
+      colbar.style.width = `${Math.max(6, f * 100)}%`;
+      const mid = cols.getBoundingClientRect().left + 120;
+      let idx = colItems.findIndex((c) => c.getBoundingClientRect().right > mid);
+      if (idx < 0) idx = colItems.length - 1;
+      colpos.textContent = `${pad(idx + 1)} / ${pad(colItems.length)}`;
+      if (cur === 2) setProg(f);
+    };
+    cols.addEventListener("scroll", colUpdate, { passive: true });
+    stages[2].addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      cols.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    }, { passive: false });
+    let cdown = false, cx0 = 0, cl0 = 0, cmoved = false;
+    cols.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; cdown = true; cmoved = false; cx0 = e.clientX; cl0 = cols.scrollLeft; });
+    window.addEventListener("pointermove", (e) => { if (!cdown) return; if (Math.abs(e.clientX - cx0) > 5) { cmoved = true; cols.classList.add("dragging"); } cols.scrollLeft = cl0 - (e.clientX - cx0); });
+    window.addEventListener("pointerup", () => { cdown = false; cols.classList.remove("dragging"); });
+    cols.addEventListener("click", (e) => { if (cmoved) { e.preventDefault(); e.stopPropagation(); cmoved = false; } }, true);
+    cols.addEventListener("dragstart", (e) => e.preventDefault());
+    cols.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); cols.scrollBy({ left: 280, behavior: "smooth" }); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); cols.scrollBy({ left: -280, behavior: "smooth" }); }
+    });
+    new ResizeObserver(colUpdate).observe(cols);
+    colItems.forEach((c, i) => c.style.setProperty("--i", i));
+
+    philo.addEventListener("scroll", progress, { passive: true });
+
+    /* keyboard: page up/down style stage jumps when not typing */
+    document.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea, .flow, #cols, #gate")) return;
+      if (cur === 0 && (e.key === "ArrowDown" || e.key === "PageDown")) { e.preventDefault(); go(1); }
+    });
+
+    /* start on the stage named in the address (e.g. links back from a project page) */
+    const h = location.hash.slice(1);
+    const startMap = { philosophy: 1, workflow: 1, work: 2, contact: 2 };
+    apply(startMap[h] ?? 0, h || undefined);
+    window.addEventListener("hashchange", () => {
+      const k = location.hash.slice(1);
+      if (k in startMap) go(startMap[k], k); else if (!k) go(0);
+    });
+    stages.forEach((st) => st.classList.add("ready"));
+  }
 
   /* ---------- magnetic buttons ---------- */
   if (finePointer && !reduce) {
