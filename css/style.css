@@ -965,3 +965,25 @@ body[data-stage="2"] .stage-dots button.on i { box-shadow: 0 0 0 4px rgba(224, 3
 .flow-note .hud { font-size: 11px; margin-right: 6px; }
 .flow-note a { color: var(--cyan); text-decoration: none; border-bottom: 1px solid var(--line2); }
 .flow-note a:hover { border-color: var(--cyan); }
+/* gate docked at the centre-bottom of the philosophy & workflow stage, always visible */
+.s-philo .gate-band { position: sticky; bottom: 0; z-index: 6; padding: 70px max(5vw, 16px) 18px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0, rgba(7, 11, 9, .85) 55%, rgba(7, 11, 9, .96) 100%); }
+.s-philo .gate-band .wrap { gap: 10px; }
+.s-philo .gate-band .wrap > * { pointer-events: auto; }
+.s-philo .gate { width: 112px; height: 112px; }
+.s-philo .gate::after { inset: -22px; }
+.s-philo .gate::before { inset: -10px; }
+.s-philo .gate-band .hud { font-size: 12px; letter-spacing: .14em; }
+.s-philo .gate-txt { font-size: 13px; }
+.gate circle.core { animation: gatepulse 1.8s ease-in-out infinite; }
+.gate.hold circle.core { animation: none; }
+@keyframes gatepulse { 50% { fill: rgba(255, 45, 71, .38); } }
+@media (prefers-reduced-motion: reduce) { .gate circle.core { animation: none; } }
+@media (max-width: 900px) {
+  .s-philo .gate-band { padding: 40px 16px 12px; }
+  .s-philo .gate { width: 84px; height: 84px; }
+  .s-philo .gate::after { inset: -14px; }
+  .s-philo .gate::before { inset: -7px; }
+  .s-philo .gate span { font-size: 12px; }
+  .s-philo .gate-txt { font-size: 12px; }
+}

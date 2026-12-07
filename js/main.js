@@ -207,7 +207,7 @@
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="f" id="gatering" cx="60" cy="60" r="54"/><circle class="core" cx="60" cy="60" r="30"/></svg>
             <span>HOLD</span>
           </button>
-          <p class="gate-txt">Press and hold to open the project archive</p>
+          <p class="gate-txt">Hold to open the projects</p>
         </div></div>
       </section>
 
