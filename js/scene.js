@@ -96,11 +96,6 @@
     const release = () => { drag = false; host.classList.remove("grab"); };
     host.addEventListener("pointerup", release);
     host.addEventListener("pointercancel", release);
-    /* scrolling over the core spins it too */
-    hero.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      spin += Math.max(-0.08, Math.min(0.08, (e.deltaY + e.deltaX) * (e.deltaMode === 1 ? 0.012 : 0.0004)));
-    }, { passive: false });
 
     /* --- spin-to-enter: one full turn by the user opens the next stage --- */
     const TURN = Math.PI * 0.9;

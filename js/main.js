@@ -144,7 +144,7 @@
     <main class="stages" id="stages">
       <section class="stage s-core on" data-stage="0" id="core" aria-label="CE2T core">
         <div class="hero3d">
-          <div id="scene" aria-label="Interactive 3D model of the CE2T core. Drag or scroll to spin it.">${core()}</div>
+          <div id="scene" aria-label="Interactive 3D model of the CE2T core. Drag to spin it.">${core()}</div>
           <span class="orb-label" data-orb="0">Context</span>
           <span class="orb-label" data-orb="1">Experiential</span>
           <span class="orb-label" data-orb="2">Technical</span>
@@ -163,7 +163,7 @@
           </div></div>
           <div class="spin-hud" aria-live="polite">
             <div class="spin-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="f" id="spinring" cx="22" cy="22" r="19"/></svg><b id="spinpct">0%</b></div>
-            <div><p class="hud">SPIN THE CORE ⟲ TO ENTER 道 · 法</p><p class="sub">Drag the spheres or scroll over them</p></div>
+            <div><p class="hud">SPIN THE CORE ⟲ TO ENTER 道 · 法</p><p class="sub">Drag the spheres to spin them</p></div>
           </div>
         </div>
       </section>
