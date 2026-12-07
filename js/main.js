@@ -202,7 +202,7 @@
         </div></div>
 
         <div class="band gate-band"><div class="wrap">
-          <p class="hud">03 / Work · 器</p>
+          <p class="hud">03 / Project · 作品</p>
           <button class="gate" id="gate" type="button" aria-label="Hold to open the project archive">
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="f" id="gatering" cx="60" cy="60" r="54"/><circle class="core" cx="60" cy="60" r="30"/></svg>
             <span>HOLD</span>
@@ -213,7 +213,7 @@
 
       <section class="stage s-work" data-stage="2" id="work" aria-label="Selected work">
         <div class="work-head">
-          <div><p class="hud" id="workpath">03 / Work</p><h2 data-scramble id="worktitle">Selected work</h2></div>
+          <div><p class="hud" id="workpath">03 / Project · 作品</p><h2 data-scramble id="worktitle">Selected work</h2></div>
           <div class="work-meta"><span class="hud" id="colpos">01 / 01</span><span class="hint">DRAG OR SCROLL ⟷</span></div>
         </div>
         <div class="cols" id="cols" tabindex="0" aria-label="Projects, scroll sideways">${catCols()}</div>
@@ -223,7 +223,7 @@
     <nav class="stage-dots" aria-label="Homepage stages">
       <button type="button" data-go="0" class="on"><i></i><span>00 Core</span></button>
       <button type="button" data-go="1"><i></i><span>01 道 · 法</span></button>
-      <button type="button" data-go="2"><i></i><span>02 Work</span></button>
+      <button type="button" data-go="2"><i></i><span>02 Project · 作品</span></button>
     </nav>
     <div class="warp" id="warp" aria-hidden="true"></div>`;
 
@@ -592,8 +592,8 @@
     };
     window.openCat = (id, instant) => {
       const c = CATEGORIES.find((x) => x.id === id);
-      if (c) showCols(projCols(c), `03 / Work / ${c.title}`, c.title, instant);
-      else showCols(catCols(), "03 / Work", "Selected work", instant);
+      if (c) showCols(projCols(c), `03 / Project · 作品 / ${c.title}`, c.title, instant);
+      else showCols(catCols(), "03 / Project · 作品", "Selected work", instant);
       history.replaceState(null, "", c ? `#work-${c.id}` : "#work");
       document.querySelectorAll('.nav a[href^="index.html#work-"]').forEach((a) => (c && a.getAttribute("href") === `index.html#work-${c.id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     };
