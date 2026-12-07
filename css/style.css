@@ -781,3 +781,18 @@ body.theme-forge .st-stat b, body.theme-frame .st-stat b { color: var(--cyan); }
 .an-card ol { margin: 10px 0 0; padding-left: 20px; }
 .an-card ol li { margin-bottom: 6px; }
 @media (max-width: 760px) { .st-draw[style] { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* ---------- Selected work: light band, red primary / green secondary ---------- */
+#work {
+  color-scheme: light;
+  --bg: #ffffff; --panel: #ffffff; --ink: #161a18; --mute: #5c655f; --dim: #8a928d;
+  --cyan: #e0213b; --accent: #12a866;
+  --line: rgba(224, 33, 59, 0.16); --line2: rgba(224, 33, 59, 0.45);
+  --g1: #f4f1ef; --g2: #ece7e4; --g3: #dcd5d1;
+  background: #ffffff; color: var(--ink);
+}
+#work .panel { box-shadow: 0 10px 30px rgba(20, 10, 10, 0.08); backdrop-filter: none; }
+#work .panel::after { border-color: var(--accent); }
+#work .card:hover { border-color: var(--cyan); box-shadow: 0 16px 40px rgba(224, 33, 59, 0.14); }
+#work .card h3 { color: var(--ink); }
+#work .sec-head h2 { color: var(--ink); }

@@ -33,30 +33,31 @@
     </div></footer>`;
 
   /* ---------- generated blueprint cover when no image is set ---------- */
-  const pattern = (seedText, label = "") => {
+  const pattern = (seedText, label = "", light = false) => {
+    const A = light ? "224,33,59" : "31,208,130", B = light ? "18,168,102" : "255,45,71", BG = light ? "#fbf8f7" : "#0b120e", BH = light ? "#12a866" : "#ff2d47";
     let s = [...seedText].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7) || 7;
     const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     let shapes = "";
     for (let i = 0; i < 7; i++) {
       const x = Math.round(rnd() * 520) - 40, y = Math.round(rnd() * 260) - 20;
       const w = 50 + Math.round(rnd() * 170), h = 30 + Math.round(rnd() * 110);
-      shapes += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(31,208,130,${(0.03 + rnd() * 0.07).toFixed(3)})" stroke="rgba(31,208,130,.45)" stroke-width="1"/>`;
+      shapes += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="rgba(${A},${(0.03 + rnd() * 0.07).toFixed(3)})" stroke="rgba(${A},.45)" stroke-width="1"/>`;
     }
     const cx = 80 + Math.round(rnd() * 320), cy = 50 + Math.round(rnd() * 170);
     let rings = "";
-    for (let r = 30; r < 260; r += 34) rings += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(31,208,130,.14)"/>`;
+    for (let r = 30; r < 260; r += 34) rings += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(${A},.14)"/>`;
     const gid = `g-${seedText.replace(/[^a-z0-9-]/gi, "")}`;
     return `<svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><pattern id="${gid}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(31,208,130,.09)"/></pattern></defs>
-      <rect width="480" height="270" fill="#0b120e"/><rect width="480" height="270" fill="url(#${gid})"/>
+      <defs><pattern id="${gid}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(${A},.09)"/></pattern></defs>
+      <rect width="480" height="270" fill="${BG}"/><rect width="480" height="270" fill="url(#${gid})"/>
       ${rings}${shapes}
-      <line x1="${cx}" y1="0" x2="${cx}" y2="270" stroke="rgba(255,45,71,.4)" stroke-dasharray="3 5"/>
-      <line x1="0" y1="${cy}" x2="480" y2="${cy}" stroke="rgba(255,45,71,.4)" stroke-dasharray="3 5"/>
-      <circle class="ping" cx="${cx}" cy="${cy}" r="6" fill="none" stroke="#ff2d47"/><circle cx="${cx}" cy="${cy}" r="6" fill="#ff2d47"/>
-      ${label ? `<text x="14" y="256" font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(31,208,130,.8)">${esc(label)}</text>` : ""}
+      <line x1="${cx}" y1="0" x2="${cx}" y2="270" stroke="rgba(${B},.4)" stroke-dasharray="3 5"/>
+      <line x1="0" y1="${cy}" x2="480" y2="${cy}" stroke="rgba(${B},.4)" stroke-dasharray="3 5"/>
+      <circle class="ping" cx="${cx}" cy="${cy}" r="6" fill="none" stroke="${BH}"/><circle cx="${cx}" cy="${cy}" r="6" fill="${BH}"/>
+      ${label ? `<text x="14" y="256" font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(${A},.8)">${esc(label)}</text>` : ""}
     </svg>`;
   };
-  const cover = (p, label) => (p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}">` : pattern(p.id, label));
+  const cover = (p, label, light = false) => (p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.title)}">` : pattern(p.id, label, light));
 
   /* ---------- CE2T core graphic ---------- */
   const core = () => {
@@ -89,7 +90,7 @@
 
   const catCard = (c, i) => `
     <a class="card panel" href="category.html?c=${esc(c.id)}">
-      <div class="cover">${cover(c.projects.find((x) => x.cover) || { id: c.id }, `CAT.${pad(i + 1)}`)}</div>
+      <div class="cover">${cover(c.projects.find((x) => x.cover) || { id: c.id }, `CAT.${pad(i + 1)}`, true)}</div>
       <div class="txt">
         <span class="hud">${c.projects.length ? `${pad(c.projects.length)} project${c.projects.length === 1 ? "" : "s"}` : "<span class='soon'>Coming soon</span>"}</span>
         <h3>${esc(c.title)}</h3>
@@ -132,10 +133,6 @@
         <div class="pillars">
           ${PHILOSOPHY.pillars.map((p) => `<div class="pillar panel"><div class="k">${esc(p.key)}</div><h3>${esc(p.name)}</h3><span class="role">${esc(p.role)}</span><p>${esc(p.q)}</p></div>`).join("")}
         </div>
-      </div>
-      <div class="notes">
-        <p class="hud">Notes</p>
-        <ul class="beliefs">${PHILOSOPHY.beliefs.map((b, i) => `<li>${pad(i + 1)} · <span>${esc(b.t)}</span>: ${esc(b.d)}</li>`).join("")}</ul>
       </div>
     </div></section>
 
