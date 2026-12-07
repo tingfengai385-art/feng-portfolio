@@ -100,21 +100,8 @@
     </a>`;
 
   /* ---------- home: three stages (core → philosophy & workflow → work) ---------- */
-  const workCols = () => CATEGORIES.map((c, ci) => `
-      <div class="col-sep" aria-hidden="true"><span class="hud">CAT.${pad(ci + 1)}</span><b>${esc(c.title)}</b><span class="n">${pad(c.projects.length)}</span></div>
-      ${c.projects.length ? c.projects.map((p, i) => `
-      <a class="col" href="project.html?c=${esc(c.id)}&p=${esc(p.id)}">
-        <div class="col-img">${cover(p, "", true)}</div>
-        <span class="col-idx">PRJ.${pad(i + 1)}${p.year ? ` · ${esc(p.year)}` : ""}</span>
-        <h3 class="col-title">${esc(p.title)}</h3>
-        <div class="col-more"><span class="hud">${esc(c.title)}</span><h4>${esc(p.title)}</h4><p>${esc(p.summary || "Description coming soon.")}</p><span class="more">View project</span></div>
-      </a>`).join("") : `
-      <a class="col soon" href="category.html?c=${esc(c.id)}">
-        <div class="col-img">${pattern(c.id, "", true)}</div>
-        <span class="col-idx">// coming soon</span>
-        <h3 class="col-title">${esc(c.title)}</h3>
-        <div class="col-more"><h4>${esc(c.title)}</h4><p>${esc(c.blurb)}</p><span class="more">Open</span></div>
-      </a>`}`).join("") + `
+  /* level 1: one column per discipline */
+  const contactCol = () => `
       <div class="col contact-col" id="contact">
         <p class="hud">// contact</p>
         <h3>Open to collaboration, internships and conversations about architecture.</h3>
@@ -124,6 +111,33 @@
         </div>
         <p class="copy-line">© ${new Date().getFullYear()} ${esc(SITE.name)}</p>
       </div>`;
+  const catCols = () => CATEGORIES.map((c, ci) => `
+      <a class="col cat${c.projects.length ? "" : " soon"}" href="category.html?c=${esc(c.id)}" data-cat="${esc(c.id)}">
+        <div class="col-img">${c.projects.find((x) => x.cover) ? cover(c.projects.find((x) => x.cover), "", true) : pattern(c.id, "", true)}</div>
+        <span class="col-idx">CAT.${pad(ci + 1)} · ${c.projects.length ? `${pad(c.projects.length)} project${c.projects.length === 1 ? "" : "s"}` : "coming soon"}</span>
+        <h3 class="col-title">${esc(c.title)}</h3>
+        <div class="col-more"><span class="hud">CAT.${pad(ci + 1)}</span><h4>${esc(c.title)}</h4><p>${esc(c.blurb)}</p><span class="more">Enter</span></div>
+      </a>`).join("") + contactCol();
+
+  /* level 2: the projects inside one discipline */
+  const projCols = (c) => {
+    const ci = CATEGORIES.indexOf(c);
+    return `
+      <button class="col-sep col-back" type="button" data-back aria-label="Back to all work"><span class="hud">◂ BACK</span><b>${esc(c.title)}</b><span class="n">${pad(c.projects.length)}</span></button>
+      ${c.projects.length ? c.projects.map((p, i) => `
+      <a class="col" href="project.html?c=${esc(c.id)}&p=${esc(p.id)}">
+        <div class="col-img">${cover(p, "", true)}</div>
+        <span class="col-idx">PRJ.${pad(i + 1)}${p.year ? ` · ${esc(p.year)}` : ""}</span>
+        <h3 class="col-title">${esc(p.title)}</h3>
+        <div class="col-more"><span class="hud">CAT.${pad(ci + 1)} · ${esc(c.title)}</span><h4>${esc(p.title)}</h4><p>${esc(p.summary || "Description coming soon.")}</p><span class="more">View project</span></div>
+      </a>`).join("") : `
+      <div class="col soon">
+        <div class="col-img">${pattern(c.id, "", true)}</div>
+        <span class="col-idx">// coming soon</span>
+        <h3 class="col-title">${esc(c.title)}</h3>
+        <div class="col-more"><h4>${esc(c.title)}</h4><p>${esc(c.blurb)} Projects coming soon.</p></div>
+      </div>`}`;
+  };
 
   const home = () => `
     ${nav()}
@@ -198,10 +212,10 @@
 
       <section class="stage s-work" data-stage="2" id="work" aria-label="Selected work">
         <div class="work-head">
-          <div><p class="hud">03 / Work</p><h2 data-scramble>Selected work</h2></div>
+          <div><p class="hud" id="workpath">03 / Work</p><h2 data-scramble id="worktitle">Selected work</h2></div>
           <div class="work-meta"><span class="hud" id="colpos">01 / 01</span><span class="hint">DRAG OR SCROLL ⟷</span></div>
         </div>
-        <div class="cols" id="cols" tabindex="0" aria-label="Projects, scroll sideways">${workCols()}</div>
+        <div class="cols" id="cols" tabindex="0" aria-label="Projects, scroll sideways">${catCols()}</div>
         <div class="cols-bar" aria-hidden="true"><i id="colbar"></i></div>
       </section>
     </main>
@@ -502,7 +516,7 @@
     gring.style.strokeDasharray = GC;
     gring.style.strokeDashoffset = GC;
     let hold = 0, holding = false, raf = 0, last = 0;
-    const HOLD_MS = 1100;
+    const HOLD_MS = 550;
     const tick = (t) => {
       const dt = last ? t - last : 16; last = t;
       hold = Math.max(0, Math.min(1, hold + (holding ? dt / HOLD_MS : -dt / 400)));
@@ -520,7 +534,7 @@
     gate.addEventListener("contextmenu", (e) => e.preventDefault());
 
     /* stage 2: vertical wheel scrolls the columns sideways, mouse drag, counter */
-    const colItems = [...cols.querySelectorAll(".col")];
+    let colItems = [...cols.querySelectorAll(".col")];
     const colpos = $("#colpos"), colbar = $("#colbar");
     const colUpdate = () => {
       const max = cols.scrollWidth - cols.clientWidth;
@@ -550,6 +564,36 @@
     });
     new ResizeObserver(colUpdate).observe(cols);
     colItems.forEach((c, i) => c.style.setProperty("--i", i));
+
+    /* drill down: disciplines → projects */
+    const workpath = $("#workpath"), worktitle = $("#worktitle");
+    const showCols = (html, path, title) => {
+      cols.classList.add("switching");
+      setTimeout(() => {
+        cols.innerHTML = html;
+        cols.scrollLeft = 0;
+        cols.classList.remove("switching");
+        colItems = [...cols.querySelectorAll(".col")];
+        [...cols.children].forEach((c, i) => c.style.setProperty("--i", i));
+        workpath.textContent = path;
+        worktitle.textContent = title;
+        if (!reduce) scramble(worktitle);
+        colUpdate();
+        const first = cols.querySelector("a, button");
+        if (first && document.activeElement && cols.contains(document.activeElement)) first.focus({ preventScroll: true });
+      }, reduce ? 0 : 220);
+    };
+    window.openCat = (id) => {
+      const c = CATEGORIES.find((x) => x.id === id);
+      if (c) showCols(projCols(c), `03 / Work / ${c.title}`, c.title);
+    };
+    const backToCats = () => showCols(catCols(), "03 / Work", "Selected work");
+    cols.addEventListener("click", (e) => {
+      if (e.defaultPrevented) return;
+      const cat = e.target.closest(".col.cat");
+      if (cat) { e.preventDefault(); window.openCat(cat.dataset.cat); return; }
+      if (e.target.closest("[data-back]")) { e.preventDefault(); backToCats(); }
+    });
 
     philo.addEventListener("scroll", progress, { passive: true });
 

@@ -103,7 +103,7 @@
     }, { passive: false });
 
     /* --- spin-to-enter: one full turn by the user opens the next stage --- */
-    const TURN = Math.PI * 2;
+    const TURN = Math.PI * 0.9;
     let turned = 0, fired = false, warp = 0, lastP = -1;
     const stageEl = host.closest(".stage");
     window.CORE = { reset() { turned = 0; fired = false; warp = 0; lastP = -1; spin = 0; } };
