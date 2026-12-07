@@ -12,7 +12,7 @@
       <ul>
         <li><a href="index.html#philosophy">Philosophy</a></li>
         <li><a href="index.html#workflow">Workflow</a></li>
-        ${CATEGORIES.map((c) => `<li><a href="category.html?c=${esc(c.id)}"${active === c.id ? ' aria-current="page"' : ""}>${esc(c.title)}</a></li>`).join("")}
+        ${CATEGORIES.map((c) => `<li><a href="index.html#work-${esc(c.id)}"${active === c.id ? ' aria-current="page"' : ""}>${esc(c.title)}</a></li>`).join("")}
         <li><a href="#contact">Contact</a></li>
       </ul>
     </div></nav>`;
@@ -486,6 +486,11 @@
       setTimeout(() => { warp.className = "warp"; busy = false; }, 1050);
     };
     window.goStage = go;
+    function openWork(id) {
+      if (cur === 2) { window.openCat(id); history.replaceState(null, "", `#work-${id}`); return; }
+      go(2, `work-${id}`);
+      setTimeout(() => window.openCat(id, true), reduce ? 0 : 480);
+    }
 
     /* buttons, dots and in-page links */
     document.addEventListener("click", (e) => {
@@ -495,7 +500,8 @@
       if (!a) return;
       const id = a.getAttribute("href").split("#")[1];
       const map = { core: 0, philosophy: 1, workflow: 1, work: 2, contact: 2 };
-      if (id in map) { e.preventDefault(); go(map[id], id); }
+      if (id in map) { e.preventDefault(); go(map[id], id); return; }
+      if (id && id.startsWith("work-")) { e.preventDefault(); openWork(id.slice(5)); }
     });
 
     /* stage 0 → 1: spin the core */
@@ -568,7 +574,7 @@
 
     /* drill down: disciplines → projects */
     const workpath = $("#workpath"), worktitle = $("#worktitle");
-    const showCols = (html, path, title) => {
+    const showCols = (html, path, title, instant) => {
       cols.classList.add("switching");
       setTimeout(() => {
         cols.innerHTML = html;
@@ -582,13 +588,16 @@
         colUpdate();
         const first = cols.querySelector("a, button");
         if (first && document.activeElement && cols.contains(document.activeElement)) first.focus({ preventScroll: true });
-      }, reduce ? 0 : 220);
+      }, reduce || instant ? 0 : 220);
     };
-    window.openCat = (id) => {
+    window.openCat = (id, instant) => {
       const c = CATEGORIES.find((x) => x.id === id);
-      if (c) showCols(projCols(c), `03 / Work / ${c.title}`, c.title);
+      if (c) showCols(projCols(c), `03 / Work / ${c.title}`, c.title, instant);
+      else showCols(catCols(), "03 / Work", "Selected work", instant);
+      history.replaceState(null, "", c ? `#work-${c.id}` : "#work");
+      document.querySelectorAll('.nav a[href^="index.html#work-"]').forEach((a) => (c && a.getAttribute("href") === `index.html#work-${c.id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     };
-    const backToCats = () => showCols(catCols(), "03 / Work", "Selected work");
+    const backToCats = () => window.openCat(null);
     cols.addEventListener("click", (e) => {
       if (e.defaultPrevented) return;
       const cat = e.target.closest(".col.cat");
@@ -607,10 +616,12 @@
     /* start on the stage named in the address (e.g. links back from a project page) */
     const h = location.hash.slice(1);
     const startMap = { philosophy: 1, workflow: 1, work: 2, contact: 2 };
-    apply(startMap[h] ?? 0, h || undefined);
+    if (h.startsWith("work-")) { apply(2, h); window.openCat(h.slice(5), true); }
+    else apply(startMap[h] ?? 0, h || undefined);
     window.addEventListener("hashchange", () => {
       const k = location.hash.slice(1);
-      if (k in startMap) go(startMap[k], k); else if (!k) go(0);
+      if (k.startsWith("work-")) openWork(k.slice(5));
+      else if (k in startMap) go(startMap[k], k); else if (!k) go(0);
     });
     stages.forEach((st) => st.classList.add("ready"));
   }
