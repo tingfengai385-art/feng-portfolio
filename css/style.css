@@ -789,10 +789,34 @@ body.theme-forge .st-stat b, body.theme-frame .st-stat b { color: var(--cyan); }
   --cyan: #e0213b; --accent: #12a866;
   --line: rgba(224, 33, 59, 0.16); --line2: rgba(224, 33, 59, 0.45);
   --g1: #f4f1ef; --g2: #ece7e4; --g3: #dcd5d1;
-  background: linear-gradient(180deg, #070b09 0, #1a1f1d 40px, #8c918f 110px, #eef0ef 170px, #ffffff 220px);
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.01) 34px, rgba(255,255,255,0.04) 68px, rgba(255,255,255,0.1) 102px, rgba(255,255,255,0.2) 136px, rgba(255,255,255,0.34) 170px, rgba(255,255,255,0.5) 204px, rgba(255,255,255,0.67) 237px, rgba(255,255,255,0.82) 272px, rgba(255,255,255,0.94) 306px, rgba(255,255,255,1) 340px, #fff 340px);
   color: var(--ink);
-  padding-top: calc(clamp(48px, 6vw, 96px) + 180px);
+  padding-top: calc(clamp(48px, 6vw, 96px) + 260px);
 }
+#work > .wrap { position: relative; z-index: 1; }
+/* transition layer: the dark grid turns red, dissolves into pixels, a scan horizon sweeps across */
+#work::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 340px; pointer-events: none;
+  background:
+    linear-gradient(rgba(224, 33, 59, 0.16) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(224, 33, 59, 0.16) 1px, transparent 1px) 0 0 / 64px 64px,
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 3px);
+  background-attachment: fixed, fixed, scroll;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.25) 22%, #000 50%, #000 66%, transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.25) 22%, #000 50%, #000 66%, transparent 100%);
+  opacity: .7;
+}
+#work::after {
+  content: "SYS // DARK → LIGHT · WORK.ARCHIVE ▸ ONLINE"; position: absolute; top: 142px; left: max(5vw, 16px); right: max(5vw, 16px);
+  height: 1px; pointer-events: none;
+  font: 11px/1 var(--mono); letter-spacing: .12em; color: #ff3b55; padding-top: 10px; text-shadow: 0 0 8px rgba(255, 59, 85, .5); text-align: right;
+  background:
+    linear-gradient(90deg, transparent, #12a866 30%, #e0213b 70%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent) -30% 0 / 30% 1px no-repeat;
+  box-shadow: 0 0 18px 1px rgba(224, 33, 59, .35);
+  animation: workscan 4.5s linear infinite;
+}
+@keyframes workscan { to { background-position: 0 0, 130% 0; } }
 #work .panel { box-shadow: 0 10px 30px rgba(20, 10, 10, 0.08); backdrop-filter: none; }
 #work .panel::after { border-color: var(--accent); }
 #work .card:hover { border-color: var(--cyan); box-shadow: 0 16px 40px rgba(224, 33, 59, 0.14); }
