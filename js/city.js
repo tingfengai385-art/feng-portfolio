@@ -8,9 +8,11 @@
   if (!host || typeof CATEGORIES === "undefined") return;
   const T = window.THREE;
   const work = host.closest(".s-work");
-  if (!T) { if (work) work.classList.add("list-mode"); return; }
+  const noCity = () => { if (work) work.classList.add("list-mode"); document.body.classList.remove("city-view"); };
+  if (!T) { noCity(); return; }
 
-  const RED = 0xe0213b, GREEN = 0x12a866, INK = 0x161a18;
+  const RED = 0xff2d47, GREEN = 0x1fd082, INK = 0x1fd082, BG = 0x070b09;
+  const FILL_G = 0x0a1912, FILL_R = 0x1c0a0e;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad2 = (n) => String(n).padStart(2, "0");
@@ -27,11 +29,9 @@
 
   /* ---------- scene ---------- */
   let renderer;
-  try { renderer = new T.WebGLRenderer({ antialias: true }); } catch (e) { if (work) work.classList.add("list-mode"); return; }
+  try { renderer = new T.WebGLRenderer({ antialias: true }); } catch (e) { noCity(); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  renderer.setClearColor(0xfbf9f8, 1);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.setClearColor(BG, 1);
   renderer.domElement.className = "c-gl";
   host.appendChild(renderer.domElement);
 
@@ -41,41 +41,50 @@
   let zoom = 1, goalZoom = 1;
   const VIEW = 560;
 
-  scene.add(new T.HemisphereLight(0xffffff, 0xf1e6e3, 0.85));
-  const sun = new T.DirectionalLight(0xffffff, 0.55);
-  sun.position.set(-300, 600, 200);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -520, right: 520, top: 520, bottom: -520, near: 10, far: 1600 });
-  sun.shadow.bias = -0.0008;
-  scene.add(sun);
+  /* hologram ground: faint green grid + drifting particles, same language as the core */
+  const grid = new T.GridHelper(1400, 35, GREEN, GREEN);
+  grid.material.transparent = true; grid.material.opacity = 0.12; grid.position.y = 0.05; scene.add(grid);
+  const fine = new T.GridHelper(1400, 140, GREEN, GREEN);
+  fine.material.transparent = true; fine.material.opacity = 0.035; fine.position.y = 0.02; scene.add(fine);
+  const dust = (() => {
+    const n = 260, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 1200; pos[i * 3 + 1] = Math.random() * 260; pos[i * 3 + 2] = (Math.random() - 0.5) * 1200; }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3));
+    return new T.Points(g, new T.PointsMaterial({ color: GREEN, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.55 }));
+  })();
+  scene.add(dust);
+  const scan = new T.Mesh(new T.RingGeometry(98, 100, 96), new T.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: 0.4, side: T.DoubleSide, depthWrite: false }));
+  scan.rotation.x = -Math.PI / 2; scan.position.y = 0.3; scene.add(scan);
 
-  const ground = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.ShadowMaterial({ opacity: 0.12 }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const grid = new T.GridHelper(1200, 30, 0xf2c9cf, 0xf6dde1);
-  grid.position.y = 0.05; scene.add(grid);
-
-  /* ---------- helpers: architectural-model materials with crisp edges ---------- */
+  /* ---------- helpers: hologram materials — dark translucent fill, glowing edges ---------- */
   const mats = {};
   const mat = (color, o = {}) => {
     const k = color + JSON.stringify(o);
-    return mats[k] || (mats[k] = new T.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o }));
+    if (mats[k]) return mats[k];
+    const glow = o.emissive !== undefined;
+    return (mats[k] = new T.MeshBasicMaterial({ color, transparent: !glow, opacity: glow ? 1 : (o.opacity ?? 0.9), side: o.side ?? T.FrontSide }));
   };
   const edgeMats = {};
   const edgeMat = (c, op = 1) => edgeMats[c + "_" + op] || (edgeMats[c + "_" + op] = new T.LineBasicMaterial({ color: c, transparent: op < 1, opacity: op }));
-  const solid = (geo, color, edge = RED, o = {}, eop = 1) => {
+  const solid = (geo, color, edge = GREEN, o = {}, eop = 1) => {
     const g = new T.Group();
-    const m = new T.Mesh(geo, mat(color, o));
-    m.castShadow = true; m.receiveShadow = true; g.add(m);
+    const fill = o.glass ? GREEN : color === "glow" ? edge : edge === RED ? FILL_R : FILL_G;
+    const m = new T.Mesh(geo, mat(fill, o.glass ? { opacity: 0.14, side: o.side } : color === "glow" ? { emissive: 1 } : { side: o.side }));
+    g.add(m);
     if (edge !== null) g.add(new T.LineSegments(new T.EdgesGeometry(geo, 25), edgeMat(edge, eop)));
     return g;
   };
-  const boxAt = (w, h, d, x, y, z, color = 0xffffff, edge = RED, o, eop) => {
+  const wireDome = (r, edge) => {
+    const g = solid(new T.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0, edge);
+    g.add(new T.Mesh(new T.SphereGeometry(r + 0.3, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: edge, wireframe: true, transparent: true, opacity: 0.55 })));
+    return g;
+  };
+  const boxAt = (w, h, d, x, y, z, color = 0, edge = GREEN, o, eop) => {
     const b = solid(new T.BoxGeometry(w, h, d), color, edge, o, eop);
     b.position.set(x, y + h / 2, z);
     return b;
   };
-  const cyl = (rt, rb, h, x, y, z, color, edge = RED, seg = 40) => {
+  const cyl = (rt, rb, h, x, y, z, color, edge = GREEN, seg = 40) => {
     const c = solid(new T.CylinderGeometry(rt, rb, h, seg), color, edge);
     c.position.set(x, y + h / 2, z);
     return c;
@@ -86,21 +95,21 @@
     /* layered strata stepping like a shoal */
     "strata-shoal": () => {
       const g = new T.Group();
-      [[70, 0xffffff], [56, 0xffffff], [42, 0xfff3f4], [28, 0xffdfe4]].forEach(([s, c], i) => g.add(boxAt(s, 14, s * 0.8, i * 5 - 8, i * 14, i * 3 - 4, c)));
+      [70, 56, 42, 28].forEach((s, i) => g.add(boxAt(s, 14, s * 0.8, i * 5 - 8, i * 14, i * 3 - 4, 0, i === 3 ? RED : GREEN)));
       return g;
     },
     /* Marsception: terraced fluid hill with a habitat dome */
     marsception: () => {
       const g = new T.Group();
-      [[46, 52, 0xfff4f0], [36, 44, 0xffe6de], [26, 34, 0xffd2c4]].forEach(([rt, rb, c], i) => g.add(cyl(rt, rb, 12, 0, i * 12, 0, c)));
-      const dome = solid(new T.SphereGeometry(20, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), 0xffb199, RED);
+      [[46, 52], [36, 44], [26, 34]].forEach(([rt, rb], i) => g.add(cyl(rt, rb, 12, 0, i * 12, 0, 0)));
+      const dome = wireDome(20, RED);
       dome.position.y = 36; g.add(dome);
       return g;
     },
     /* Frame Adventure: a white frame around a green glass volume */
     "frame-adventure": () => {
       const g = new T.Group();
-      g.add(boxAt(46, 38, 46, 0, 0, 0, 0xe3f4ea, GREEN, { transparent: true, opacity: 0.85 }));
+      g.add(boxAt(46, 38, 46, 0, 0, 0, 0, GREEN, { glass: true }));
       [[-33, -33], [33, -33], [-33, 33], [33, 33]].forEach(([x, z]) => g.add(boxAt(5, 46, 5, x, 0, z)));
       g.add(boxAt(72, 4, 5, 0, 46, -33)); g.add(boxAt(72, 4, 5, 0, 46, 33));
       g.add(boxAt(5, 4, 72, -33, 46, 0)); g.add(boxAt(5, 4, 72, 33, 46, 0));
@@ -110,10 +119,10 @@
     forge: () => {
       const g = new T.Group();
       g.add(boxAt(70, 16, 70, 0, 0, 0));
-      g.add(boxAt(48, 96, 48, 0, 16, 0, 0xd98a5f, 0x9b4a08));
+      g.add(boxAt(48, 96, 48, 0, 16, 0, 0, RED));
       for (let i = -2; i <= 2; i++) {
-        g.add(boxAt(2.5, 92, 4, i * 9.5, 18, 25, 0xf6d6c4, null));
-        g.add(boxAt(4, 92, 2.5, 25, 18, i * 9.5, 0xf6d6c4, null));
+        g.add(boxAt(2.5, 92, 4, i * 9.5, 18, 25, 0, RED, {}, 0.45));
+        g.add(boxAt(4, 92, 2.5, 25, 18, i * 9.5, 0, RED, {}, 0.45));
       }
       return g;
     },
@@ -126,7 +135,7 @@
   /* district plates */
   const plate = (p, edge, dashed) => {
     const geo = new T.BoxGeometry(p.w, 2, p.d);
-    const m = new T.Mesh(geo, mat(edge === RED ? 0xfff6f7 : 0xf3fbf7)); m.position.set(p.x, 1, p.z); m.receiveShadow = true; scene.add(m);
+    const m = new T.Mesh(geo, mat(edge === RED ? 0x12080a : 0x08140e, { opacity: 0.85 })); m.position.set(p.x, 1, p.z); scene.add(m);
     const e = new T.LineSegments(new T.EdgesGeometry(geo), dashed ? new T.LineDashedMaterial({ color: edge, dashSize: 6, gapSize: 6 }) : edgeMat(edge, 0.6));
     if (dashed) e.computeLineDistances();
     e.position.copy(m.position); scene.add(e);
@@ -137,8 +146,9 @@
   const traffic = [];
   Object.values(D).forEach((p) => {
     const len = Math.hypot(p.x, p.z), ang = Math.atan2(p.z, p.x);
-    const road = new T.Mesh(new T.BoxGeometry(len, 0.6, 14), mat(0xece6e3));
-    road.position.set(p.x / 2, 0.3, p.z / 2); road.rotation.y = -ang; road.receiveShadow = true; scene.add(road);
+    const road = new T.Mesh(new T.BoxGeometry(len, 0.6, 14), mat(0x0b1a13, { opacity: 0.9 }));
+    road.position.set(p.x / 2, 0.3, p.z / 2); road.rotation.y = -ang; scene.add(road);
+    const re = new T.LineSegments(new T.EdgesGeometry(road.geometry), edgeMat(GREEN, 0.3)); re.position.copy(road.position); re.rotation.copy(road.rotation); scene.add(re);
     for (let i = 0; i < 3; i++) {
       const dot = new T.Mesh(new T.SphereGeometry(2.2, 10, 8), mat(GREEN, { emissive: GREEN, emissiveIntensity: 0.4 }));
       dot.userData = { from: new T.Vector3(0, 2.5, 0), to: new T.Vector3(p.x, 2.5, p.z), t: i / 3 };
@@ -156,7 +166,7 @@
 
   /* CE2T plaza: three wire spheres around a red core */
   const plaza = new T.Group();
-  plaza.add(cyl(90, 92, 3, 0, 0, 0, 0xf2fbf6, GREEN, 64));
+  plaza.add(cyl(90, 92, 3, 0, 0, 0, 0, GREEN, 64));
   const orbs = new T.Group(); orbs.position.y = 52;
   [[0, 16, 0], [-14, -8, 0], [14, -8, 0]].forEach(([x, y, z]) => {
     const s = new T.Mesh(new T.IcosahedronGeometry(22, 1), new T.MeshBasicMaterial({ color: GREEN, wireframe: true, transparent: true, opacity: 0.55 }));
@@ -170,15 +180,15 @@
 
   /* Product Design: scaffold, a started block and a crane */
   const product = new T.Group();
-  const scaff = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(44, 44, 44)), edgeMat(0x5c655f, 0.8));
+  const scaff = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(44, 44, 44)), edgeMat(GREEN, 0.7));
   scaff.position.set(-30, 22, -10); product.add(scaff);
-  for (let y = 11; y < 44; y += 11) { const l = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(44, 0.1, 44)), edgeMat(0x5c655f, 0.5)); l.position.set(-30, y, -10); product.add(l); }
+  for (let y = 11; y < 44; y += 11) { const l = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(44, 0.1, 44)), edgeMat(GREEN, 0.35)); l.position.set(-30, y, -10); product.add(l); }
   const scaffHit = new T.Mesh(new T.BoxGeometry(44, 44, 44), new T.MeshBasicMaterial({ visible: false })); scaffHit.position.copy(scaff.position); product.add(scaffHit);
-  product.add(boxAt(40, 18, 40, 30, 0, -10, 0xe3f4ea, GREEN));
-  product.add(boxAt(3, 120, 3, 20, 0, 40, 0xffffff, INK));
+  product.add(boxAt(40, 18, 40, 30, 0, -10, 0, GREEN, { glass: true }));
+  product.add(boxAt(3, 120, 3, 20, 0, 40, 0, GREEN));
   const jib = new T.Group(); jib.position.set(20, 120, 40);
-  jib.add(boxAt(100, 3, 3, 25, 0, 0, 0xffffff, INK));
-  jib.add(boxAt(8, 6, 8, 60, -34, 0, GREEN, null));
+  jib.add(boxAt(100, 3, 3, 25, 0, 0, 0, GREEN));
+  jib.add(boxAt(8, 6, 8, 60, -34, 0, "glow", RED));
   jib.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(60, 0, 0), new T.Vector3(60, -28, 0)]), edgeMat(INK)));
   product.add(jib);
   product.position.set(D.product.x, 2, D.product.z);
@@ -186,19 +196,19 @@
 
   /* Research: observatory with a sweeping dish */
   const research = new T.Group();
-  research.add(cyl(26, 28, 40, 0, 0, 0, 0xffffff, RED));
-  const obs = solid(new T.SphereGeometry(26, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), 0xfff3f4); obs.position.y = 40; research.add(obs);
+  research.add(cyl(26, 28, 40, 0, 0, 0, 0, GREEN));
+  const obs = wireDome(26, GREEN); obs.position.y = 40; research.add(obs);
   const dish = new T.Group(); dish.position.set(0, 66, 0);
-  const dishM = solid(new T.CylinderGeometry(14, 2, 6, 24, 1, true), 0xe3f4ea, GREEN, { side: T.DoubleSide }); dishM.rotation.z = 0.9; dishM.position.x = 6; dish.add(dishM);
+  const dishM = solid(new T.CylinderGeometry(14, 2, 6, 24, 1, true), 0, RED, { side: T.DoubleSide }); dishM.rotation.z = 0.9; dishM.position.x = 6; dish.add(dishM);
   research.add(dish);
-  const scaff2 = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(30, 26, 30)), edgeMat(0x5c655f, 0.8)); scaff2.position.set(50, 13, 40); research.add(scaff2);
+  const scaff2 = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(30, 26, 30)), edgeMat(GREEN, 0.7)); scaff2.position.set(50, 13, 40); research.add(scaff2);
   research.position.set(D.research.x, 2, D.research.z);
   addPlace(research, { kind: "district", cat: "research" });
 
   /* Contact: antenna tower sending signals */
   const contact = new T.Group();
   contact.add(boxAt(30, 18, 30, 0, 0, 0));
-  contact.add(boxAt(9, 112, 9, 0, 18, 0));
+  contact.add(boxAt(9, 112, 9, 0, 18, 0, 0, RED));
   const tip = new T.Mesh(new T.SphereGeometry(5, 16, 12), mat(RED, { emissive: RED, emissiveIntensity: 0.5 })); tip.position.y = 136; contact.add(tip);
   const waves = [0, 1].map((i) => { const w = new T.Mesh(new T.TorusGeometry(6, 0.6, 6, 40), new T.MeshBasicMaterial({ color: RED, transparent: true })); w.position.y = 136; w.rotation.x = Math.PI / 2; w.userData.o = i * 0.5; contact.add(w); return w; });
   contact.position.set(D.contact.x, 2, D.contact.z);
@@ -400,6 +410,8 @@
       orbs.rotation.y = t * 0.6; orbs.position.y = 52 + Math.sin(t * 1.6) * 3;
       jib.rotation.y = Math.sin(t * 0.5) * 0.6;
       dish.rotation.y = t * 0.9;
+      dust.rotation.y = t * 0.015;
+      const sf = (t * 0.22) % 1; scan.scale.setScalar(1 + sf * 4.5); scan.material.opacity = 0.45 * (1 - sf);
       waves.forEach((w) => { const f = (t * 0.6 + w.userData.o) % 1; w.scale.setScalar(1 + f * 5); w.material.opacity = 1 - f; });
       traffic.forEach((d) => { d.userData.t = (d.userData.t + dt * 0.18) % 1; d.position.lerpVectors(d.userData.from, d.userData.to, d.userData.t); });
     }

@@ -1098,3 +1098,44 @@ body[data-stage="2"] .stage-dots button.on i { box-shadow: 0 0 0 4px rgba(224, 3
 .c-lab b { font: 700 13px/1 var(--display); letter-spacing: .14em; color: #161a18; background: rgba(255, 255, 255, .8); padding: 3px 6px; border-radius: 3px; }
 .c-lab span { font: 10px/1 var(--mono); letter-spacing: .08em; color: #12a866; text-transform: uppercase; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* =========================================================
+   CITY VIEW — dark hologram, same language as the CE2T core
+   (list view keeps the white / red / green look)
+   ========================================================= */
+#work.s-work:not(.list-mode) {
+  color-scheme: dark;
+  --bg: #070b09; --panel: rgba(12, 19, 16, .92); --ink: #e6efe9; --mute: #93a39a; --dim: #5f6f66;
+  --cyan: #1fd082; --accent: #ff2d47;
+  --line: rgba(31, 208, 130, .16); --line2: rgba(31, 208, 130, .42);
+  --g1: #0e1612;
+  background:
+    linear-gradient(rgba(31, 208, 130, .045) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, rgba(31, 208, 130, .045) 1px, transparent 1px) 0 0 / 64px 64px,
+    radial-gradient(ellipse at 50% 0, rgba(31, 208, 130, .08), transparent 60%),
+    #070b09;
+}
+#work.s-work:not(.list-mode) #workpath { color: var(--accent); }
+body.city-view[data-stage="2"] { background: #070b09; }
+body.city-view[data-stage="2"] .nav { background: rgba(7, 11, 9, .82); border-color: rgba(31, 208, 130, .16); }
+body.city-view[data-stage="2"] .nav a { color: #93a39a; }
+body.city-view[data-stage="2"] .nav a:hover, body.city-view[data-stage="2"] .nav a[aria-current] { color: #e6efe9; border-color: #1fd082; }
+body.city-view[data-stage="2"] .brand { color: #e6efe9; }
+body.city-view[data-stage="2"] .reticle { --cyan: #1fd082; }
+
+.city { background: #070b09; border-color: var(--line2); box-shadow: 0 0 0 1px rgba(31, 208, 130, .05), inset 0 0 80px rgba(31, 208, 130, .06); }
+.city::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(31, 208, 130, .035) 0 1px, transparent 1px 4px); mix-blend-mode: screen; }
+.c-hud, .c-tip, .c-panel { background: var(--panel); backdrop-filter: blur(6px); }
+.c-hud { border-color: var(--line2); }
+.c-hud .hud, .c-tip .hud, .c-panel .hud { color: var(--cyan); }
+.c-quest b { color: var(--accent); }
+.c-ctrl button, .c-x { background: rgba(31, 208, 130, .06); color: var(--ink); }
+.c-tip { box-shadow: 0 0 0 1px rgba(31, 208, 130, .1), 0 18px 40px rgba(0, 0, 0, .5); }
+.c-tip .more { color: var(--cyan); }
+.c-panel { box-shadow: 0 18px 44px rgba(0, 0, 0, .5); }
+.c-panel ol a:hover { background: rgba(31, 208, 130, .06); }
+.c-lab b { color: #e6efe9; background: rgba(7, 11, 9, .82); border: 1px solid rgba(31, 208, 130, .42); font-weight: 600; }
+.c-lab span { color: #1fd082; }
+#work.s-work:not(.list-mode) .view-toggle button { background: transparent; color: var(--mute); }
+#work.s-work:not(.list-mode) .view-toggle button[aria-pressed="true"] { background: var(--cyan); color: #04130b; }
+#work.s-work:not(.list-mode) .work-meta .hint { color: var(--cyan); }

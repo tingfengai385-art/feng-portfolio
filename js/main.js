@@ -231,7 +231,7 @@
           </div></div>
           <div class="spin-hud" aria-live="polite">
             <div class="spin-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="f" id="spinring" cx="22" cy="22" r="19"/></svg><b id="spinpct">0%</b></div>
-            <div><p class="hud">SPIN THE CORE ⟲ TO ENTER 道 · 法</p><p class="sub">Drag the spheres to spin them</p></div>
+            <div><p class="hud">SPIN THE CORE ⟲ TO ENTER THE CITY</p><p class="sub">Drag the spheres to spin them</p></div>
           </div>
         </div>
       </section>
@@ -552,7 +552,8 @@
       if (n === cur) { apply(n, anchor); return; }
       if (reduce) { apply(n, anchor); return; }
       busy = true;
-      const kind = n === 2 ? "to-light" : cur === 2 ? "to-dark" : n > cur ? "zoom-in" : "zoom-out";
+      const lightWork = !document.body.classList.contains("city-view");
+      const kind = n === 2 && lightWork ? "to-light" : cur === 2 && lightWork ? "to-dark" : n > cur ? "zoom-in" : "zoom-out";
       warp.className = `warp ${kind}`;
       void warp.offsetWidth;
       warp.classList.add("run");
@@ -589,7 +590,7 @@
       pct.textContent = `${Math.round(p * 100)}%`;
       if (cur === 0) setProg(p);
     });
-    document.addEventListener("core:enter", () => { if (cur === 0) setTimeout(() => go(1), 250); });
+    document.addEventListener("core:enter", () => { if (cur === 0) setTimeout(() => go(2), 250); });
 
     /* stage 1 → 2: hold the gate */
     const gate = $("#gate"), gring = $("#gatering");
@@ -683,6 +684,7 @@
     const workEl = stages[2], workhint = $("#workhint");
     const setView = (v) => {
       workEl.classList.toggle("list-mode", v === "list");
+      document.body.classList.toggle("city-view", v === "city");
       workEl.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
       workhint.textContent = v === "list" ? "DRAG OR SCROLL ⟷" : "DRAG TO PAN · SCROLL TO ZOOM";
       worktitle.textContent = v === "list" ? "Selected work" : "Project city";
@@ -702,7 +704,7 @@
     /* keyboard: page up/down style stage jumps when not typing */
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("input, textarea, .flow, #cols, #gate")) return;
-      if (cur === 0 && (e.key === "ArrowDown" || e.key === "PageDown")) { e.preventDefault(); go(1); }
+      if (cur === 0 && (e.key === "ArrowDown" || e.key === "PageDown")) { e.preventDefault(); go(2); }
     });
 
     /* start on the stage named in the address (e.g. links back from a project page) */
