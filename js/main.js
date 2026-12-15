@@ -282,8 +282,12 @@
       <section class="stage s-work" data-stage="2" id="work" aria-label="Selected work">
         <div class="work-head">
           <div><p class="hud" id="workpath">03 / Project · 作品</p><h2 data-scramble id="worktitle">Selected work</h2></div>
-          <div class="work-meta"><span class="hud" id="colpos">01 / 01</span><span class="hint">DRAG OR SCROLL ⟷</span></div>
+          <div class="work-meta">
+            <div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="city" aria-pressed="true">City</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
+            <span class="hud" id="colpos">01 / 01</span><span class="hint" id="workhint">DRAG OR SCROLL ⟷</span>
+          </div>
         </div>
+        <div class="city" id="city" aria-label="Project city"></div>
         <div class="cols" id="cols" tabindex="0" aria-label="Projects, scroll sideways">${catCols()}</div>
         <div class="cols-bar" aria-hidden="true"><i id="colbar"></i></div>
       </section>
@@ -534,7 +538,9 @@
         const t = anchor && document.getElementById(anchor);
         philo.scrollTop = t && anchor !== "philosophy" ? t.offsetTop - 10 : 0;
       }
-      if (n === 2 && anchor === "contact") cols.scrollLeft = cols.scrollWidth;
+      if (n === 2 && anchor === "contact") {
+        if (window.CITY && window.CITY.active()) window.CITY.contact(); else cols.scrollLeft = cols.scrollWidth;
+      }
       if (n === 0 && window.CORE) window.CORE.reset();
       window.revealStage && window.revealStage(stages[n]);
       if (n === 0) setProg(0);
@@ -623,6 +629,7 @@
     };
     cols.addEventListener("scroll", colUpdate, { passive: true });
     stages[2].addEventListener("wheel", (e) => {
+      if (e.target.closest("#city")) return;
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       e.preventDefault();
       cols.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
@@ -660,12 +667,29 @@
     };
     window.openCat = (id, instant) => {
       const c = CATEGORIES.find((x) => x.id === id);
+      if (window.CITY && window.CITY.active()) {
+        if (c) window.CITY.focus(c.id); else window.CITY.reset();
+        workpath.textContent = c ? `03 / Project · 作品 / ${c.title}` : "03 / Project · 作品";
+        history.replaceState(null, "", c ? `#work-${c.id}` : "#work");
+        document.querySelectorAll('.nav a[href^="index.html#work-"]').forEach((a) => (c && a.getAttribute("href") === `index.html#work-${c.id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+        return;
+      }
       if (c) showCols(projCols(c), `03 / Project · 作品 / ${c.title}`, c.title, instant);
       else showCols(catCols(), "03 / Project · 作品", "Selected work", instant);
       history.replaceState(null, "", c ? `#work-${c.id}` : "#work");
       document.querySelectorAll('.nav a[href^="index.html#work-"]').forEach((a) => (c && a.getAttribute("href") === `index.html#work-${c.id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     };
     const backToCats = () => window.openCat(null);
+    const workEl = stages[2], workhint = $("#workhint");
+    const setView = (v) => {
+      workEl.classList.toggle("list-mode", v === "list");
+      workEl.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+      workhint.textContent = v === "list" ? "DRAG OR SCROLL ⟷" : "DRAG TO PAN · SCROLL TO ZOOM";
+      worktitle.textContent = v === "list" ? "Selected work" : "Project city";
+      colUpdate();
+    };
+    workEl.addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view); });
+    setView(matchMedia("(max-width: 900px)").matches ? "list" : "city");
     cols.addEventListener("click", (e) => {
       if (e.defaultPrevented) return;
       const cat = e.target.closest(".col.cat");
