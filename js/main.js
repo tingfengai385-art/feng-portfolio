@@ -543,7 +543,7 @@
         const t = anchor && document.getElementById(anchor);
         philo.scrollTop = t && anchor !== "philosophy" ? t.offsetTop - 10 : 0;
       }
-      if (n === 2 && anchor === "work" && window.openCat) window.openCat(null, true);
+      if (n === 2 && anchor === "work" && window.CITY && window.CITY.active()) window.openCat(null, true);
       if (n === 2 && anchor === "contact") {
         if (window.CITY && window.CITY.active()) window.CITY.contact(); else cols.scrollLeft = cols.scrollWidth;
       }
@@ -697,7 +697,9 @@
       colUpdate();
     };
     workEl.addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) setView(b.dataset.view); });
-    setView(matchMedia("(max-width: 900px)").matches ? "list" : "city");
+    const phone = matchMedia("(max-width: 600px), (pointer: coarse) and (max-width: 900px)");
+    setView(phone.matches ? "list" : "city");
+    phone.addEventListener("change", (e) => { if (e.matches) setView("list"); });
     cols.addEventListener("click", (e) => {
       if (e.defaultPrevented) return;
       const cat = e.target.closest(".col.cat");

@@ -1083,7 +1083,8 @@ body[data-stage="2"] .stage-dots button.on i { box-shadow: 0 0 0 4px rgba(224, 3
 .view-toggle { display: inline-flex; border: 1px solid var(--line2); border-radius: 6px; overflow: hidden; }
 .view-toggle button { border: 0; background: #fff; color: var(--mute); font: 600 12px/1 var(--mono); letter-spacing: .08em; padding: 8px 12px; cursor: pointer; }
 .view-toggle button[aria-pressed="true"] { background: var(--cyan); color: #fff; }
-@media (max-width: 900px) {
+/* phones only (small screen, or touch-first and under 900px) keep the list */
+@media (max-width: 600px), (pointer: coarse) and (max-width: 900px) {
   .city, .view-toggle { display: none !important; }
   .s-work:not(.list-mode) .cols, .s-work:not(.list-mode) .cols-bar { display: flex; }
   .s-work:not(.list-mode) .cols-bar { display: block; }
@@ -1151,3 +1152,6 @@ body[data-stage="2"]:not(.city-view) .nav .nav-city a { color: #e0213b !importan
 body[data-stage="2"]:not(.city-view) .nav .nav-city a[aria-current] { background: #e0213b; color: #fff !important; }
 .crumbs .to-city { color: var(--accent); }
 .crumbs .to-city:hover { text-decoration: underline; }
+
+/* narrow desktop windows still get the city: tighter overlays */
+@media (max-width: 900px) { .c-hud { min-width: 0; padding: 10px 12px; } .c-panel { width: min(320px, 46%); } .c-lab b { font-size: 11px; } }
