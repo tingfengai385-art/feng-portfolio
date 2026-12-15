@@ -10,9 +10,12 @@
     <nav class="nav"><div class="wrap">
       <a class="brand" href="index.html"><i></i>${esc(SITE.name)}</a>
       <ul>
+        <li class="nav-city"><a href="index.html#work"><span aria-hidden="true">${page === "home" ? "◆" : "◂"}</span> City</a></li>
+        ${CATEGORIES.map((c) => `<li><a href="index.html#work-${esc(c.id)}"${active === c.id ? ' aria-current="page"' : ""}>${esc(c.title)}</a></li>`).join("")}
+        <li class="nav-sep" aria-hidden="true"></li>
         <li><a href="index.html#philosophy">Philosophy</a></li>
         <li><a href="index.html#workflow">Workflow</a></li>
-        ${CATEGORIES.map((c) => `<li><a href="index.html#work-${esc(c.id)}"${active === c.id ? ' aria-current="page"' : ""}>${esc(c.title)}</a></li>`).join("")}
+        <li class="nav-sep" aria-hidden="true"></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </div></nav>`;
@@ -270,7 +273,7 @@
         </div></div>
 
         <div class="band gate-band"><div class="wrap">
-          <p class="hud">03 / Project · 作品</p>
+          <p class="hud">01 / City · 作品</p>
           <button class="gate" id="gate" type="button" aria-label="Hold to open the project archive">
             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="f" id="gatering" cx="60" cy="60" r="54"/><circle class="core" cx="60" cy="60" r="30"/></svg>
             <span>HOLD</span>
@@ -281,7 +284,7 @@
 
       <section class="stage s-work" data-stage="2" id="work" aria-label="Selected work">
         <div class="work-head">
-          <div><p class="hud" id="workpath">03 / Project · 作品</p><h2 data-scramble id="worktitle">Selected work</h2></div>
+          <div><p class="hud" id="workpath">01 / City · 作品</p><h2 data-scramble id="worktitle">Selected work</h2></div>
           <div class="work-meta">
             <div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="city" aria-pressed="true">City</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
             <span class="hud" id="colpos">01 / 01</span><span class="hint" id="workhint">DRAG OR SCROLL ⟷</span>
@@ -294,8 +297,8 @@
     </main>
     <nav class="stage-dots" aria-label="Homepage stages">
       <button type="button" data-go="0" class="on"><i></i><span>00 Core</span></button>
-      <button type="button" data-go="1"><i></i><span>01 道 · 法</span></button>
-      <button type="button" data-go="2"><i></i><span>02 Project · 作品</span></button>
+      <button type="button" data-go="2"><i></i><span>01 City · 作品</span></button>
+      <button type="button" data-go="1"><i></i><span>02 道 · 法</span></button>
     </nav>
     <div class="warp" id="warp" aria-hidden="true"></div>`;
 
@@ -307,7 +310,7 @@
     return `
       ${nav(c.id)}
       <section class="band"><div class="wrap">
-        <div class="crumbs"><a href="index.html#work">Work</a><span>/</span><span>${esc(c.title)}</span></div>
+        <div class="crumbs"><a class="to-city" href="index.html#work-${esc(c.id)}">◂ Back to city</a><span>/</span><span>${esc(c.title)}</span></div>
         <div class="page-head">
           <div><p class="hud">CAT.${pad(ci + 1)}</p><h1 style="margin-top:12px">${esc(c.title)}</h1><p class="lead">${esc(c.blurb)}</p></div>
           <div class="count">${pad(c.projects.length)}<span>projects</span></div>
@@ -343,7 +346,7 @@
     return `
       ${nav(c.id)}
       <section class="band"><div class="wrap">
-        <div class="crumbs"><a href="index.html#work">Work</a><span>/</span><a href="category.html?c=${esc(c.id)}">${esc(c.title)}</a><span>/</span><span>${esc(p.title)}</span></div>
+        <div class="crumbs"><a class="to-city" href="index.html#work-${esc(c.id)}">◂ Back to city</a><span>/</span><a href="index.html#work-${esc(c.id)}">${esc(c.title)}</a><span>/</span><span>${esc(p.title)}</span></div>
         <p class="hud">PRJ.${pad(i + 1)} · ${esc(c.title)}</p>
         <h1 style="margin-top:12px">${esc(p.title)}</h1>
         <div class="hero-cover panel">${cover(p)}</div>
@@ -517,6 +520,8 @@
     const navCurrent = () => {
       const links = [...document.querySelectorAll('.nav a[href^="index.html#"]')];
       links.forEach((a) => a.removeAttribute("aria-current"));
+      const cityLink = document.querySelector(".nav-city a");
+      if (cityLink) cityLink.toggleAttribute("aria-current", cur === 2);
       if (cur !== 1) return;
       const wf = $("#workflow").getBoundingClientRect().top < innerHeight * 0.4;
       const l = links.find((a) => a.getAttribute("href").endsWith(wf ? "#workflow" : "#philosophy"));
@@ -530,7 +535,7 @@
 
     const apply = (n, anchor) => {
       stages.forEach((st, i) => { st.classList.toggle("on", i === n); st.toggleAttribute("inert", i !== n); });
-      dots.forEach((d, i) => d.classList.toggle("on", i === n));
+      dots.forEach((d) => d.classList.toggle("on", Number(d.dataset.go) === n));
       cur = n;
       document.body.dataset.stage = n;
       history.replaceState(null, "", n ? `#${anchor || names[n]}` : location.pathname + location.search);
@@ -538,6 +543,7 @@
         const t = anchor && document.getElementById(anchor);
         philo.scrollTop = t && anchor !== "philosophy" ? t.offsetTop - 10 : 0;
       }
+      if (n === 2 && anchor === "work" && window.openCat) window.openCat(null, true);
       if (n === 2 && anchor === "contact") {
         if (window.CITY && window.CITY.active()) window.CITY.contact(); else cols.scrollLeft = cols.scrollWidth;
       }
@@ -670,13 +676,13 @@
       const c = CATEGORIES.find((x) => x.id === id);
       if (window.CITY && window.CITY.active()) {
         if (c) window.CITY.focus(c.id); else window.CITY.reset();
-        workpath.textContent = c ? `03 / Project · 作品 / ${c.title}` : "03 / Project · 作品";
+        workpath.textContent = c ? `01 / City · 作品 / ${c.title}` : "01 / City · 作品";
         history.replaceState(null, "", c ? `#work-${c.id}` : "#work");
         document.querySelectorAll('.nav a[href^="index.html#work-"]').forEach((a) => (c && a.getAttribute("href") === `index.html#work-${c.id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
         return;
       }
-      if (c) showCols(projCols(c), `03 / Project · 作品 / ${c.title}`, c.title, instant);
-      else showCols(catCols(), "03 / Project · 作品", "Selected work", instant);
+      if (c) showCols(projCols(c), `01 / City · 作品 / ${c.title}`, c.title, instant);
+      else showCols(catCols(), "01 / City · 作品", "Selected work", instant);
       history.replaceState(null, "", c ? `#work-${c.id}` : "#work");
       document.querySelectorAll('.nav a[href^="index.html#work-"]').forEach((a) => (c && a.getAttribute("href") === `index.html#work-${c.id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     };

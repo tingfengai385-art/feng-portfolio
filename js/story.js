@@ -237,7 +237,7 @@
           <button type="button" class="btn" data-m="reset">Reset view</button>
         </div>` : `<div class="st-model st-photo"><img src="${esc(S.hero)}" alt="${esc(p.title)}"></div>`}
         <div class="band st-hero-text"><div class="wrap">
-          <div class="crumbs"><a href="index.html#work">Work</a><span>/</span><a href="category.html?c=${esc(c.id)}">${esc(c.title)}</a><span>/</span><span>${esc(p.title)}</span></div>
+          <div class="crumbs"><a class="to-city" href="index.html#work-${esc(c.id)}">◂ Back to city</a><span>/</span><a href="index.html#work-${esc(c.id)}">${esc(c.title)}</a><span>/</span><span>${esc(p.title)}</span></div>
           <p class="hud">PRJ.${pad(idx + 1)} · ${esc(S.code)}${p.year ? ` · ${esc(p.year)}` : ""}</p>
           <h1 data-scramble>${esc(p.title)}</h1>
           ${S.subtitle ? `<p class="st-sub">${esc(S.subtitle)}</p>` : ""}

@@ -842,8 +842,8 @@ body.staged .nav a, body.staged .brand { transition: color .5s; }
 }
 body[data-stage="2"] { background: #fff; }
 body[data-stage="2"] .nav { background: rgba(255, 255, 255, .86); border-color: rgba(224, 33, 59, .16); }
-body[data-stage="2"] .nav a { color: #5c655f; }
-body[data-stage="2"] .nav a:hover, body[data-stage="2"] .nav a[aria-current] { color: #161a18; border-color: #e0213b; }
+body[data-stage="2"] .nav ul a { color: #5c655f; }
+body[data-stage="2"] .nav ul a:hover, body[data-stage="2"] .nav ul a[aria-current] { color: #161a18; border-color: #e0213b; }
 body[data-stage="2"] .brand { color: #161a18; }
 body[data-stage="2"] .reticle { --cyan: #e0213b; }
 .work-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: clamp(18px, 3.5vh, 40px) max(5vw, 16px) clamp(12px, 2vh, 22px); }
@@ -1118,8 +1118,8 @@ body[data-stage="2"] .stage-dots button.on i { box-shadow: 0 0 0 4px rgba(224, 3
 #work.s-work:not(.list-mode) #workpath { color: var(--accent); }
 body.city-view[data-stage="2"] { background: #070b09; }
 body.city-view[data-stage="2"] .nav { background: rgba(7, 11, 9, .82); border-color: rgba(31, 208, 130, .16); }
-body.city-view[data-stage="2"] .nav a { color: #93a39a; }
-body.city-view[data-stage="2"] .nav a:hover, body.city-view[data-stage="2"] .nav a[aria-current] { color: #e6efe9; border-color: #1fd082; }
+body.city-view[data-stage="2"] .nav ul a { color: #93a39a; }
+body.city-view[data-stage="2"] .nav ul a:hover, body.city-view[data-stage="2"] .nav ul a[aria-current] { color: #e6efe9; border-color: #1fd082; }
 body.city-view[data-stage="2"] .brand { color: #e6efe9; }
 body.city-view[data-stage="2"] .reticle { --cyan: #1fd082; }
 
@@ -1139,3 +1139,15 @@ body.city-view[data-stage="2"] .reticle { --cyan: #1fd082; }
 #work.s-work:not(.list-mode) .view-toggle button { background: transparent; color: var(--mute); }
 #work.s-work:not(.list-mode) .view-toggle button[aria-pressed="true"] { background: var(--cyan); color: #04130b; }
 #work.s-work:not(.list-mode) .work-meta .hint { color: var(--cyan); }
+
+/* nav: City first (the projects), then 道·法, then contact — HUD style */
+.nav ul { align-items: center; }
+.nav .nav-city a { font: 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan) !important; padding: 7px 11px; border: 1px solid var(--line2); border-radius: 4px; background: color-mix(in srgb, var(--cyan) 7%, transparent); transition: background-color .2s, color .2s, border-color .2s; }
+.nav .nav-city a span { color: var(--accent); margin-right: 2px; }
+.nav .nav-city a:hover, .nav .nav-city a[aria-current] { background: var(--cyan); color: var(--bg) !important; border-color: var(--cyan); }
+.nav .nav-city a:hover span, .nav .nav-city a[aria-current] span { color: inherit; }
+.nav .nav-sep { width: 1px; height: 16px; background: var(--line2); }
+body[data-stage="2"]:not(.city-view) .nav .nav-city a { color: #e0213b !important; border-color: rgba(224, 33, 59, .45); background: rgba(224, 33, 59, .05); }
+body[data-stage="2"]:not(.city-view) .nav .nav-city a[aria-current] { background: #e0213b; color: #fff !important; }
+.crumbs .to-city { color: var(--accent); }
+.crumbs .to-city:hover { text-decoration: underline; }
